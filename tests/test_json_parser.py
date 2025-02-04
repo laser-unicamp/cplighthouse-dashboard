@@ -1,0 +1,199 @@
+import pytest
+import json
+from cplighthouse_tc_report.data_parsers.json_parser import (
+    ReportJsonParser,
+    ReportDataFrameAnalyser,
+)
+
+simple_report = {
+    "reports": [
+        {
+            "metadata": {
+                "project_type": {
+                    "name": "aspnet",
+                    "version": "^8",
+                    "source_file_extensions": [
+                        "cs",
+                        "css",
+                        "htm",
+                        "html",
+                        "xhtml",
+                        "cshtml",
+                        "asp",
+                        "aspx",
+                    ],
+                    "metadata_file_extensions": ["csproj"],
+                    "metadata_file_names": None,
+                },
+                "project_data": {
+                    "name": "example.csproj",
+                    "path": "simple_dotnet_folder/example.csproj",
+                    "dependencies": [
+                        {"name": "coverlet.collector", "version": "6.0.2"},
+                        {
+                            "name": "Microsoft.NET.Test.Sdk",
+                            "version": "17.12.0",
+                        },
+                        {"name": "xunit", "version": "2.9.2"},
+                        {
+                            "name": "xunit.runner.visualstudio",
+                            "version": "2.8.2",
+                        },
+                    ],
+                    "source_folders": ["simple_dotnet_folder"],
+                    "source_files": ["simple_dotnet_folder/UnitTest1.cs"],
+                },
+            },
+            "challenges": [
+                {
+                    "challenge": {
+                        "id": 66,
+                        "title": "Ignored test",
+                        "category": {
+                            "id": 13,
+                            "title": "Testing",
+                            "type": {
+                                "id": 1,
+                                "title": "Technical Challenge",
+                                "acronym": "TC",
+                            },
+                        },
+                    },
+                    "location": {
+                        "path": "simple_dotnet_folder/UnitTest1.cs",
+                        "line": 4,
+                        "column": 4,
+                    },
+                    "message": "",
+                },
+                {
+                    "challenge": {
+                        "id": 66,
+                        "title": "Ignored test",
+                        "category": {
+                            "id": 13,
+                            "title": "Testing",
+                            "type": {
+                                "id": 1,
+                                "title": "Technical Challenge",
+                                "acronym": "TC",
+                            },
+                        },
+                    },
+                    "location": {
+                        "path": "simple_dotnet_folder/UnitTest2.cs",
+                        "line": 8,
+                        "column": 4,
+                    },
+                    "message": "",
+                },
+            ],
+        }
+    ]
+}
+
+
+@pytest.fixture
+def simple_report_file(tmp_path):
+    report_path = tmp_path / "simple_report.json"
+    with open(report_path, "w", encoding="utf-8") as file:
+        json.dump(simple_report, file)
+    return report_path
+
+
+def test_parsed_json_dataframe_should_contain_2_rows(simple_report_file):
+    # when
+    report_parser = ReportJsonParser(simple_report_file)
+    report_df = report_parser.parse_json_into_dataframe()
+    # then
+    assert len(report_df) == 2
+
+
+def test_parsed_json_dataframe_should_have_6_columns(simple_report_file):
+    # when
+    report_parser = ReportJsonParser(simple_report_file)
+    report_df = report_parser.parse_json_into_dataframe()
+    # then
+    assert len(report_df.columns) == 6
+
+
+def test_both_rows_of_dataframe_should_be_share_the_same_tc(
+    simple_report_file,
+):
+    # when
+    report_parser = ReportJsonParser(simple_report_file)
+    report_df = report_parser.parse_json_into_dataframe()
+    first_row_tc = report_df.iloc[0]["technical_challenge"]
+    second_row_tc = report_df.iloc[1]["technical_challenge"]
+    # then
+    assert first_row_tc == second_row_tc
+    assert first_row_tc == "Ignored test"
+
+
+def test_first_row_should_have_the_ignored_test_description(
+    simple_report_file,
+):
+    # given
+    expected_description = {
+        "requirement": "Manter a qualidade da suite de testes",
+        "recommendation": "",
+    }
+    # when
+    report_parser = ReportJsonParser(simple_report_file)
+    report_df = report_parser.parse_json_into_dataframe()
+    first_row_description = report_df.iloc[0]["description"]
+    # then
+    assert first_row_description == expected_description
+
+
+def test_group_report_by_tc_should_return_a_dataframe_with_1_row(
+    simple_report_file,
+):
+    # when
+    report_parser = ReportJsonParser(simple_report_file)
+    report_df = report_parser.parse_json_into_dataframe()
+    report_analyser = ReportDataFrameAnalyser(report_df)
+    grouped_report = report_analyser.group_report_dataframe_by_tc()
+    # then
+    assert len(grouped_report) == 1
+
+
+def test_grouped_report_by_tc_first_row_qtd_should_equals_2(
+    simple_report_file,
+):
+    # when
+    report_parser = ReportJsonParser(simple_report_file)
+    report_df = report_parser.parse_json_into_dataframe()
+    report_analyser = ReportDataFrameAnalyser(report_df)
+    grouped_report = report_analyser.group_report_dataframe_by_tc()
+    first_row_qtd = grouped_report.iloc[0]["quantity"]
+    # then
+    assert first_row_qtd == 2
+
+
+def test_grouped_report_by_tc_first_row_should_contain_2_locations(
+    simple_report_file,
+):
+    # given
+    expected_location = [
+        {
+            "path": "simple_dotnet_folder/UnitTest1.cs",
+            "line": 4,
+            "column": 4,
+        },
+        {
+            "path": "simple_dotnet_folder/UnitTest2.cs",
+            "line": 8,
+            "column": 4,
+        },
+    ]
+
+    # when
+    report_parser = ReportJsonParser(simple_report_file)
+    report_df = report_parser.parse_json_into_dataframe()
+    report_analyser = ReportDataFrameAnalyser(report_df)
+    grouped_report = report_analyser.group_report_dataframe_by_tc()
+    first_row_loc = grouped_report.iloc[0]["location"]
+    # then
+    assert len(first_row_loc) == 2
+    assert first_row_loc == expected_location
