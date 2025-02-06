@@ -1,0 +1,25 @@
+[tool.poetry]
+name = "cplighthouse-tc-report"
+version = "0.1.0"
+description = ""
+authors = ["Rafael Masato <r247348@dac.unicamp.br>"]
+readme = "README.md"
+
+[tool.poetry.dependencies]
+python = "^3.11"
+streamlit = "^1.41.1"
+matplotlib = "^3.10.0"
+numpy = "^2.2.2"
+streamlit-aggrid = "^1.1.0"
+pandas = "^2.2.3"
+
+
+[tool.poetry.group.dev.dependencies]
+pytest = "8.3.3"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.black]
+line-length = 79

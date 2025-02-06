@@ -52,7 +52,217 @@
             "challenges": [
                 {
                     "challenge": {
-                        "id": 69,
+                        "id": 66,
+                        "title": "Ignored test",
+                        "category": {
+                            "id": 13,
+                            "title": "Testing",
+                            "type": {
+                                "id": 1,
+                                "title": "Technical Challenge",
+                                "acronym": "TC"
+                            }
+                        }
+                    },
+                    "location": {
+                        "path": "simple_dotnet_folder/UnitTest1.cs",
+                        "line": 4,
+                        "column": 4
+                    },
+                    "message": ""
+                },
+                {
+                    "challenge": {
+                        "id": 7,
+                        "title": "Skip failed tests",
+                        "category": {
+                            "id": 13,
+                            "title": "Testing",
+                            "type": {
+                                "id": 1,
+                                "title": "Technical Challenge",
+                                "acronym": "TC"
+                            }
+                        }
+                    },
+                    "location": {
+                        "path": "simple_dotnet_folder/UnitTest1.cs",
+                        "line": 4,
+                        "column": 4
+                    },
+                    "message": ""
+                },
+                {
+                    "challenge": {
+                        "id": 126,
+                        "title": "Unlimited use of cloud resources and container clusters",
+                        "category": {
+                            "id": 13,
+                            "title": "Technology",
+                            "type": {
+                                "id": 1,
+                                "title": "Technical Challenge",
+                                "acronym": "TC"
+                            }
+                        }
+                    },
+                    "location": {
+                        "path": "simple_dotnet_folder/UnitTest1.cs",
+                        "line": 4,
+                        "column": 4
+                    },
+                    "message": ""
+                },
+                {
+                    "challenge": {
+                        "id": 152,
+                        "title": "Lack of cohesion in a distributed architecture",
+                        "category": {
+                            "id": 13,
+                            "title": "Architecture",
+                            "type": {
+                                "id": 1,
+                                "title": "Technical Challenge",
+                                "acronym": "TC"
+                            }
+                        }
+                    },
+                    "location": {
+                        "path": "simple_dotnet_folder/UnitTest1.cs",
+                        "line": 4,
+                        "column": 4
+                    },
+                    "message": ""
+                },
+                {
+                    "challenge": {
+                        "id": 85,
+                        "title": "Many cooks spoil (Developer count)",
+                        "category": {
+                            "id": 13,
+                            "title": "Development",
+                            "type": {
+                                "id": 1,
+                                "title": "Technical Challenge",
+                                "acronym": "TC"
+                            }
+                        }
+                    },
+                    "location": {
+                        "path": "simple_dotnet_folder/UnitTest1.cs",
+                        "line": 4,
+                        "column": 4
+                    },
+                    "message": ""
+                },
+                {
+                    "challenge": {
+                        "id": 61,
+                        "title": "Dead code",
+                        "category": {
+                            "id": 13,
+                            "title": "Code",
+                            "type": {
+                                "id": 1,
+                                "title": "Technical Challenge",
+                                "acronym": "TC"
+                            }
+                        }
+                    },
+                    "location": {
+                        "path": "simple_dotnet_folder/UnitTest1.cs",
+                        "line": 4,
+                        "column": 4
+                    },
+                    "message": ""
+                },
+                {
+                    "challenge": {
+                        "id": 93,
+                        "title": "apkAddUseNoCache",
+                        "category": {
+                            "id": 13,
+                            "title": "Security",
+                            "type": {
+                                "id": 1,
+                                "title": "Technical Challenge",
+                                "acronym": "TC"
+                            }
+                        }
+                    },
+                    "location": {
+                        "path": "simple_dotnet_folder/UnitTest1.cs",
+                        "line": 4,
+                        "column": 4
+                    },
+                    "message": ""
+                },
+                {
+                    "challenge": {
+                        "id": 42,
+                        "title": "Deployment and choreography of microservices",
+                        "category": {
+                            "id": 13,
+                            "title": "Architecture",
+                            "type": {
+                                "id": 1,
+                                "title": "Technical Challenge",
+                                "acronym": "TC"
+                            }
+                        }
+                    },
+                    "location": {
+                        "path": "simple_dotnet_folder/UnitTest1.cs",
+                        "line": 4,
+                        "column": 4
+                    },
+                    "message": ""
+                },
+                {
+                    "challenge": {
+                        "id": 20,
+                        "title": "Absolute/Machine-dependent paths",
+                        "category": {
+                            "id": 13,
+                            "title": "Building",
+                            "type": {
+                                "id": 1,
+                                "title": "Technical Challenge",
+                                "acronym": "TC"
+                            }
+                        }
+                    },
+                    "location": {
+                        "path": "simple_dotnet_folder/UnitTest1.cs",
+                        "line": 4,
+                        "column": 4
+                    },
+                    "message": ""
+                },
+                {
+                    "challenge": {
+                        "id": 66,
+                        "title": "Ignored test",
+                        "category": {
+                            "id": 13,
+                            "title": "Testing",
+                            "type": {
+                                "id": 1,
+                                "title": "Technical Challenge",
+                                "acronym": "TC"
+                            }
+                        }
+                    },
+                    "location": {
+                        "path": "simple_dotnet_folder/UnitTest1.cs",
+                        "line": 4,
+                        "column": 4
+                    },
+                    "message": ""
+                },
+                {
+                    "challenge": {
+                        "id": 66,
                         "title": "Ignored test",
                         "category": {
                             "id": 13,
