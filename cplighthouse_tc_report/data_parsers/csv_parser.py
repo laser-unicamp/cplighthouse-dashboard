@@ -1,5 +1,5 @@
 from pathlib import Path
-import pandas as pd
+import csv
 
 
 class InvalidKey(Exception):
@@ -14,29 +14,34 @@ class KeyNotFound(InvalidKey):
     pass
 
 
-def search_css_field(): ...
-
-
-def find_tc_by_id(tc_id: int, df):
-    return df[df["TC_ID"] == tc_id]
-
-
 class CSVParser:
     def __init__(self, csv_file: Path):
-        self.content = pd.read_csv(csv_file)
+        self.csv_file = csv_file
 
-    def fetch_row_by_key(self, key_column: str, key_value) -> pd.Series:
-        row = self.content[self.content[key_column] == key_value]
-        if len(row) > 1:
-            raise (
-                MultipleOccurrences(
-                    "A key should be associated with only one row",
-                )
+    def fetch_row_by_value(self, search_column: str, search_value):
+        with open(self.csv_file, "r", encoding="utf-8") as file:
+            reader = csv.DictReader(file)
+            matching_rows = [
+                row
+                for row in reader
+                if row[search_column] == str(search_value)
+            ]
+            return matching_rows
+
+    def fetch_row_by_key(self, key_column: str, key_value):
+        matching_rows = self.fetch_row_by_value(key_column, key_value)
+
+        if len(matching_rows) > 1:
+            raise MultipleOccurrences(
+                "A key should be associated with only one row",
             )
-        elif len(row) <= 0:
-            raise (
-                KeyNotFound(
-                    "There are no rows associated with the provided key",
-                )
+        elif len(matching_rows) == 0:
+            raise KeyNotFound(
+                (
+                    f"There are no rows associated with the provided key "
+                    f"(key={key_value})"
+                ),
             )
-        return row.squeeze()
+
+        identified_row = matching_rows[0]
+        return identified_row
