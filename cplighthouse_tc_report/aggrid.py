@@ -1,204 +1,70 @@
-from st_aggrid import AgGrid
-from st_aggrid.grid_options_builder import GridOptionsBuilder
-from st_aggrid.shared import GridUpdateMode, JsCode
-
-# TODO alterar o nome dos componentes js
-
-QTD_DISPLAY = JsCode(
-    """
-        class QtdDisplay {
-            init(params) {
-                this.eGui = document.createElement('span');
-                this.eGui.style.border = '2px solid gray';
-                this.eGui.style.borderRadius = '5px';
-                this.eGui.style.padding = '6px';
-                this.eGui.style.display = 'flex';
-                this.eGui.style.alignItems = 'center';
-                this.eGui.style.justifyContent = 'center';
-                this.eGui.style.textAlign = 'center';
-                this.eGui.style.height = '22px';
-                this.eGui.innerHTML = params.value;
-                
-                
-                this.eGui.addEventListener('mouseover', () => {
-                    this.eGui.style.borderColor = 'blue';
-                    this.eGui.style.color = 'blue';
-                });
-                this.eGui.addEventListener('mouseout', () => {
-                    this.eGui.style.borderColor = 'gray';
-                    this.eGui.style.color = 'black';
-                });
-            }
-            
-            getGui() {
-                return this.eGui;
-            }
-        }
-    """
-)
-
-CATEGORIA_DISPLAY = JsCode(
-    """
-        class CategoriaDisplay {
-            init(params) {
-                this.eGui = document.createElement('span');
-                this.eGui.style.border = '2px solid gray';
-                this.eGui.style.borderRadius = '5px';
-                this.eGui.style.padding = '6px';
-                this.eGui.style.display = 'flex';
-                this.eGui.style.alignItems = 'center';
-                this.eGui.style.justifyContent = 'center';
-                this.eGui.style.textAlign = 'center';
-                this.eGui.style.height = '22px';
-                this.eGui.style.minWidth = '128px';
-                this.eGui.innerHTML = params.value;
-            }
-            
-            getGui() {
-                return this.eGui;
-            }
-        }
-    """
-)
+import json
 
 
-full_width_renderer = JsCode(
-    """
-  function(params) {
-    const div = document.createElement('div');
-    div.style.padding = '10px';
-    div.style.backgroundColor = '#f0f0f0';
-    div.style.textAlign = 'center';
-    div.style.fontWeight = 'bold';
-    div.style.backgroundColor = 'green';
-    div.innerText = params.value;
-    return div;
-  }
+category_display = """
+    function(cell, formatterParams) {{
+        var value = cell.getValue();
+        var span = document.createElement('span');
+        span.style.border = '2px solid gray';
+        span.style.borderRadius = '5px';
+        span.style.display = 'inline-flex';
+        span.style.alignItems = 'center';
+        span.style.justifyContent = 'center';
+        span.style.textAlign = 'center';
+        span.style.minWidth = '72px';
+        span.style.width = '152px';
+        span.innerHTML = value;
+        return span
+    }}
 """
-)
 
-is_full_width_row = JsCode(
-    """
-  function(params) {
-    return params.data["id"] === "full_width_row";
-  }
+
+qtd_display = """
+    function(cell, formatterParams) {{
+        var value = cell.getValue();
+        var span = document.createElement('span');
+        span.style.border = '2px solid gray';
+        span.style.paddingInline = '6px';
+        span.style.borderRadius = '5px';
+        span.style.display = 'inline-flex';
+        span.style.alignItems = 'center';
+        span.style.justifyContent = 'center';
+        span.style.textAlign = 'center';
+        span.style.height = '22px';
+        span.innerHTML = value;
+        
+        span.addEventListener('mouseover', () => {
+            span.style.borderColor = 'blue';
+            span.style.color = 'blue';
+        });
+        span.addEventListener('mouseout', () => {
+            span.style.borderColor = 'gray';
+            span.style.color = 'black';
+        });
+                
+        return span
+    }}
 """
-)
 
 
-def draw_grid(df, filters):
+def set_color_scheme(scheme: dict) -> str:
+    js_dict = json.dumps(scheme)
 
-    df = apply_filters(df, filters)
-
-    gb = GridOptionsBuilder().from_dataframe(df)
-    gb.configure_default_column(
-        suppressHeaderMenuButton=True,
-        suppressHeaderFilterButton=True,
-        filterable=False,
-        sorteable=False,
-        resizable=False,
-        groupable=False,
-        editable=False,
-        wrapText=False,
-        autoHeight=False,
-    )
-
-    gb.configure_column(
-        "severidade",
-        headerName="Severidade",
-        cellRenderer=set_color_scheme(
-            {
-                "Crítica": "#FF0029",
-                "Alta": "#FF963B",
-                "Média": "#FEE465",
-                "Baixa": "#00F18E",
-            }
-        ),
-        cellStyle={
-            "display": "flex",
-            "alignItems": "center",
-            "justifyContent": "center",
-        },
-    )
-
-    gb.configure_column(
-        "dificuldade",
-        headerName="Dificuldade",
-        cellRenderer=set_color_scheme(
-            {
-                "Alta": "#FF0029",
-                "Média": "#FEE465",
-                "Baixa": "#00F18E",
-            }
-        ),
-        cellStyle={
-            "display": "flex",
-            "alignItems": "center",
-            "justifyContent": "center",
-        },
-    )
-    clicked_name_cell_func = (
-        "function(params) { " "alert(params.node.data.Name); " "};"
-    )
-
-    gb.configure_column(
-        "qtd",
-        headerName="Qtd",
-        cellRenderer=QTD_DISPLAY,
-        cellStyle={
-            "display": "flex",
-            "alignItems": "center",
-            "justifyContent": "center",
-        },
-        headerTooltip="Clique para mostrar a localização dos challenges",
-        onCellClicked=JsCode(clicked_name_cell_func),
-    )
-
-    gb.configure_column(
-        "categoria",
-        headerName="Categoria",
-        cellRenderer=CATEGORIA_DISPLAY,
-        cellStyle={
-            "display": "flex",
-            "alignItems": "center",
-            "justifyContent": "center",
-        },
-    )
-
-    return AgGrid(
-        df,
-        gridOptions=gb.build(),
-        update_mode=GridUpdateMode.VALUE_CHANGED,
-        allow_unsafe_jscode=True,
-        fit_columns_on_grid_load=True,
-        height=min(500, (1 + len(df.index)) * 30),
-    )
-
-
-def set_color_scheme(scheme: dict):
-    js_dict = ",\n".join(
-        f'"{key}": "{value}"' for key, value in scheme.items()
-    )
-
-    js_code = f"""
-        class IndicatorColor {{
-            init(params) {{
-                const colorMap = {{ {js_dict} }};
-                this.eGui = document.createElement('span');
-                this.eGui.style.backgroundColor = colorMap[params.value];
-                this.eGui.style.borderRadius = '5px';
-                this.eGui.style.width = "2rem";
-                this.eGui.style.height = "1rem";
-                this.eGui.style.display = "inline-block";
-            }}
-
-            getGui() {{
-                return this.eGui;
-            }}
+    # Retorna o formatter diretamente como uma string JavaScript
+    color_formatter = f"""
+        function(cell, formatterParams) {{
+            const colorMap = {js_dict};
+            var value = cell.getValue();
+            var span = document.createElement('span');
+            span.style.backgroundColor = colorMap[value] || '#FFFFFF';
+            span.style.borderRadius = '5px';
+            span.style.width = '2rem';
+            span.style.height = '1rem';
+            span.style.display = 'inline-block';
+            return span;
         }}
     """
-
-    return JsCode(js_code)
+    return color_formatter
 
 
 def apply_filters(df, filters):
@@ -206,3 +72,97 @@ def apply_filters(df, filters):
         if value and value != "Todas":
             df = df[df[column] == value]
     return df
+
+
+hide_and_show_description_script = """
+    function(cell, formatterParams) {{
+                var button = document.createElement("button");
+                button.style.backgroundColor = '#fff';
+                button.style.border = 'none';
+                button.style.fontSize = '16px';
+                button.innerHTML = "+";
+                button.addEventListener("click", function() {{
+                    var row = cell.getRow();
+                    var data = row.getData();
+                    var detailsRow = row.getElement().nextElementSibling;
+                    
+                    if (detailsRow && detailsRow.classList.contains("details-row")) {{
+                        detailsRow.remove();
+                        button.innerHTML = "+";
+                    }} else {{
+                        var holderEl = document.createElement("div");
+                        holderEl.className = "details-row";
+                        holderEl.style.boxSizing = "border-box";
+                        holderEl.style.padding = "10px";
+                        holderEl.style.borderBottom = "1px solid #333";
+                        holderEl.style.background = "#f9f9f9";
+                        holderEl.innerHTML = data.description;
+                        row.getElement().after(holderEl);
+                        button.innerHTML = "-";
+                    }}
+                }});
+                return button;
+            }}
+    """
+
+
+def create_grid(data, filters):
+    df = apply_filters(data, filters)
+    data = df.to_dict(orient="records")
+
+    html_table = f"""
+    <link href="https://unpkg.com/tabulator-tables@5.4.3/dist/css/tabulator.min.css" rel="stylesheet">
+    <script type="text/javascript" src="https://unpkg.com/tabulator-tables@5.4.3/dist/js/tabulator.min.js"></script>
+    
+    <style>
+        .tabulator .tabulator-tableholder {{ border: none;}}
+        .tabulator .tabulator-row {{ background-color: white; border-bottom: 1px solid #ddd; }}
+        .tabulator .tabulator-cell {{ border: none; }}
+    </style>
+    
+    <div id="tc-report-table"></div>
+    <script>
+    
+    var tableData = {data};
+    
+    var table = new Tabulator("#tc-report-table", {{
+        data: tableData,
+        layout: "fitColumns",
+        columnDefaults: {{
+            headerSort: false, 
+        }},
+        columns: [
+            {{"title": "SEVERIDADE", "field": "severidade", "formatter": {
+                set_color_scheme({
+                    "Alta": "#FF0029",
+                    "Média": "#FEE465",
+                    "Baixa": "#00F18E",
+                })
+                }, "widthGrow": 12, hozAlign:"center", vertAlign:"middle"}},
+            {{"title": "DIFICULDADE", "field": "dificuldade", "formatter": {
+                set_color_scheme({
+                    "Crítica": "#FF0029",
+                    "Alta": "#FF963B",
+                    "Média": "#FEE465",
+                    "Baixa": "#00F18E",
+                })
+                }, "widthGrow": 12, hozAlign:"center", vertAlign:"middle"}},
+            {{"title": "TECHNICAL CHALLENGE", "field": "technical_challenge", "widthGrow": 50}},
+            {{"title": "CATEGORIA", "field": "categoria", "formatter": {
+                    category_display
+                }, "widthGrow": 20, hozAlign:"center"}},
+            {{"title": "QTD", "field": "qtd", "formatter": {
+                qtd_display
+                }, "widthGrow": 10, hozAlign:"center"}},
+            {{"title": "", "field": "toggle", "formatter": {
+                    hide_and_show_description_script
+                },
+                "widthGrow": 5, hozAlign:"center"
+            }},
+            {{"title": "", "field": "edit", "widthGrow": 5}},
+        ]
+    }});
+    </script>
+    """
+
+    return html_table

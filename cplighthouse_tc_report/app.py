@@ -1,8 +1,7 @@
-from st_aggrid import GridOptionsBuilder, JsCode, AgGrid
 import streamlit as st
 from pathlib import Path
 from charts import create_pie_chart, create_distribution_bar_chart
-from aggrid import draw_grid
+from aggrid import create_grid
 import pandas as pd
 from data_parsers.json_parser import (
     parse_json_into_dataframe,
@@ -10,6 +9,7 @@ from data_parsers.json_parser import (
     get_difficulty_distribution,
 )
 import json
+
 
 SEVERITY_COLOR_MAP = {
     "Fácil": "#00F18E",
@@ -31,6 +31,17 @@ st.set_page_config(
     layout="wide",
 )
 
+st.markdown(
+    """
+    <style>
+        .css-1v3fvcr {
+            margin-top: 0px;
+            margin-bottom: 0px;
+        }
+    </style>
+""",
+    unsafe_allow_html=True,
+)
 
 # TODO this is just an example to test the script
 json_path = Path.cwd() / "data" / "data.json"
@@ -147,8 +158,6 @@ data = [
         "technical_challenge": "God Class",
         "categoria": "Code",
         "qtd": 1,
-    },
-    {
         "description": """
             Requirement: The pipeline must have automated unit tests
             Recommendation: Ensure to use ...
@@ -160,8 +169,6 @@ data = [
         "technical_challenge": "Dependency fuzzy version",
         "categoria": "Building",
         "qtd": 5,
-    },
-    {
         "description": """
             Requirement: The pipeline must have automated unit tests
             Recommendation: Ensure to use ...
@@ -173,9 +180,6 @@ data = [
         "technical_challenge": "Lack of automated tests in the pipeline",
         "categoria": "Testing",
         "qtd": 3,
-    },
-    {
-        "id": "full_width_row",
         "description": """
             Requirement: The pipeline must have automated unit tests
             Recommendation: Ensure to use ...
@@ -185,35 +189,12 @@ data = [
 
 df = pd.DataFrame(data)
 
-
+df.to_dict()
 with st.container(border=True):
     st.title(
         "Challenges",
     )
-    draw_grid(df, filters)
+    grid_response = create_grid(df, filters)
 
-
-# Dados de exemplo
-sample_data = [
-    {"id": 1, "nome": "Lucas", "detalhes": "Gosta de programação e café."},
-    {
-        "id": 2,
-        "nome": "Mariana",
-        "detalhes": "Apaixonada por ciência de dados.",
-    },
-    {"id": 3, "nome": "Carlos", "detalhes": "Engenheiro de software."},
-    {
-        "id": 4,
-        "nome": "Fernanda",
-        "detalhes": "Estuda IA e aprendizado de máquina.",
-    },
-]
-
-# Inicializar session_state para armazenar a visibilidade dos detalhes
-if "detalhes_visiveis" not in st.session_state:
-    st.session_state.detalhes_visiveis = {
-        row["id"]: False for row in sample_data
-    }
-
-
-grid_response = create_grid()
+    st.components.v1.html(grid_response, scrolling=True)
+    # draw_grid(df, filters)
