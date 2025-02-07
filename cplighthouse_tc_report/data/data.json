@@ -52,7 +52,7 @@
             "challenges": [
                 {
                     "challenge": {
-                        "id": 66,
+                        "id": 69,
                         "title": "Ignored test",
                         "category": {
                             "id": 13,
@@ -241,7 +241,7 @@
                 },
                 {
                     "challenge": {
-                        "id": 66,
+                        "id": 69,
                         "title": "Ignored test",
                         "category": {
                             "id": 13,

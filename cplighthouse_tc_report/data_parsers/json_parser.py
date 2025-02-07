@@ -56,6 +56,7 @@ class ReportJsonParser:
 class ReportDataFrameAnalyser:
     def __init__(self, report_df):
         self.report_df = report_df
+        self.grouped_report_df = self.group_report_dataframe_by_tc()
 
     def group_report_dataframe_by_tc(self) -> pd.DataFrame:
         grouped_df = (
@@ -75,39 +76,31 @@ class ReportDataFrameAnalyser:
         )
         return grouped_df
 
+    def get_distribution_in_column(
+        self,
+        column_name: str,
+    ) -> pd.DataFrame:
+        distribution = self.grouped_report_df.groupby([column_name]).agg(
+            count=("quantity", "sum")
+        )
+        count = distribution["count"].tolist()
+        value = distribution.index.tolist()
+        return count, value
 
-##################################################################
+    def get_severity_distribution(self):
+        count, severity = self.get_distribution_in_column("severity")
+        return count, severity
 
+    def get_difficulty_distribution(self):
+        count, difficulty = self.get_distribution_in_column("difficulty")
 
-def take_challenges_by_category(json):
-    category_dict = dict()
+        return count, difficulty
 
-    for report in json["reports"]:
-        for challenge in report["challenges"]:
-            category = challenge["challenge"]["category"]["title"]
-            if category not in category_dict:
-                category_dict[category] = [challenge]
-            else:
-                category_dict[category].append(challenge)
-
-    return category_dict
-
-
-def get_distribution_in_column(
-    df: pd.DataFrame,
-    column_name: str,
-) -> pd.DataFrame:
-    distribution = df[column_name].value_counts()
-    return distribution
-
-
-def get_severity_distribution(df):
-    distribution = get_distribution_in_column(df, "severity")
-    count, severity = distribution, distribution.index
-    return count, severity
-
-
-def get_difficulty_distribution(df):
-    distribution = get_distribution_in_column(df, "difficulty")
-    count, difficulty = distribution, distribution.index
-    return count, difficulty
+    def get_severity_by_category(self) -> pd.DataFrame:
+        severity_levels = ["1", "2", "3", "4"]
+        distribution_grid = pd.crosstab(
+            index=self.report_df["category"],
+            columns=self.report_df["severity"],
+        ).reindex(columns=severity_levels, fill_value=0)
+        breakpoint()
+        return distribution_grid

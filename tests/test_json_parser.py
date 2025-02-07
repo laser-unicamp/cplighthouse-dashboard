@@ -1,8 +1,13 @@
+from pathlib import Path
 import pytest
 import json
 from cplighthouse_tc_report.data_parsers.json_parser import (
     ReportJsonParser,
     ReportDataFrameAnalyser,
+)
+
+project_report_path = (
+    Path.cwd() / "cplighthouse_tc_report" / "data" / "data.json"
 )
 
 simple_report = {
@@ -47,7 +52,7 @@ simple_report = {
             "challenges": [
                 {
                     "challenge": {
-                        "id": 66,
+                        "id": 69,
                         "title": "Ignored test",
                         "category": {
                             "id": 13,
@@ -68,7 +73,7 @@ simple_report = {
                 },
                 {
                     "challenge": {
-                        "id": 66,
+                        "id": 69,
                         "title": "Ignored test",
                         "category": {
                             "id": 13,
@@ -197,3 +202,25 @@ def test_grouped_report_by_tc_first_row_should_contain_2_locations(
     # then
     assert len(first_row_loc) == 2
     assert first_row_loc == expected_location
+
+
+def test_get_difficulty_distribution_on_report_should_return_2_low_levels(
+    simple_report_file,
+):
+    # when
+    report_parser = ReportJsonParser(simple_report_file)
+    report_df = report_parser.parse_json_into_dataframe()
+    report_analyser = ReportDataFrameAnalyser(report_df)
+    count, difficulty = report_analyser.get_difficulty_distribution()
+    # then
+    assert count == [2]
+    assert difficulty == ["1"]
+
+
+def test_distribution_for_testing_show_2_medium_and_low_severities():
+    report_parser = ReportJsonParser(project_report_path)
+    report_df = report_parser.parse_json_into_dataframe()
+    report_analyser = ReportDataFrameAnalyser(report_df)
+    severity_by_category = report_analyser.get_severity_by_category()
+
+    assert severity_by_category.loc["Testing"].tolist() == [2, 2, 0, 0]

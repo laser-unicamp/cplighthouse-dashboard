@@ -5,15 +5,12 @@ from cplighthouse_tc_report.data_parsers.csv_parser import (
     KeyNotFound,
     MultipleOccurrences,
 )
-from io import StringIO
-import pandas as pd
 
-simple_csv_content = """
-TC_ID,TC_Title,TC_Category
+
+simple_csv_content = """TC_ID,TC_Title,TC_Category
 62,Assertion Roulette,testing
 63,Conditional Test Logic,testing
-52,God Class,code
-"""
+52,God Class,code"""
 
 gap_analysis_path = (
     Path.cwd()
@@ -24,8 +21,11 @@ gap_analysis_path = (
 
 
 @pytest.fixture
-def simple_csv():
-    return StringIO(simple_csv_content)
+def simple_csv(tmp_path):
+    csv_path = tmp_path / "test.csv"
+    with open(csv_path, "w", encoding="utf-8") as file:
+        file.write(simple_csv_content)
+    return csv_path
 
 
 def test_fetch_existing_row_by_key_should_return_correct_row(
@@ -33,26 +33,18 @@ def test_fetch_existing_row_by_key_should_return_correct_row(
 ):
     # given
     row_key = 63
-    expected = pd.Series(
-        {
-            "TC_ID": 63,
-            "TC_Title": "Conditional Test Logic",
-            "TC_Category": "testing",
-        },
-    )
+    expected = {
+        "TC_ID": "63",
+        "TC_Title": "Conditional Test Logic",
+        "TC_Category": "testing",
+    }
 
     # when
     csv_parser = CSVParser(simple_csv)
     row = csv_parser.fetch_row_by_key("TC_ID", row_key)
 
     # then
-    # TODO bring an alternative to pd.testing
-    pd.testing.assert_series_equal(
-        row,
-        expected,
-        check_dtype=False,
-        check_names=False,
-    )
+    assert row == expected
 
 
 def test_fetch_nonexistent_row_by_key_should_raise_key_not_found(
