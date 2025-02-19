@@ -262,11 +262,168 @@
                 },
                 {
                     "challenge": {
-                        "id": 66,
+                        "id": 69,
                         "title": "Ignored test",
                         "category": {
                             "id": 13,
                             "title": "Testing",
+                            "type": {
+                                "id": 1,
+                                "title": "Technical Challenge",
+                                "acronym": "TC"
+                            }
+                        }
+                    },
+                    "location": {
+                        "path": "simple_dotnet_folder/UnitTest1.cs",
+                        "line": 4,
+                        "column": 4
+                    },
+                    "message": ""
+                },
+                {
+                    "challenge": {
+                        "id": 8,
+                        "title": "Slow Build",
+                        "category": {
+                            "id": 13,
+                            "title": "Building",
+                            "type": {
+                                "id": 1,
+                                "title": "Technical Challenge",
+                                "acronym": "TC"
+                            }
+                        }
+                    },
+                    "location": {
+                        "path": "simple_dotnet_folder/UnitTest1.cs",
+                        "line": 4,
+                        "column": 4
+                    },
+                    "message": ""
+                },
+                {
+                    "challenge": {
+                        "id": 124,
+                        "title": "Legacy dependencies",
+                        "category": {
+                            "id": 13,
+                            "title": "Technology",
+                            "type": {
+                                "id": 1,
+                                "title": "Technical Challenge",
+                                "acronym": "TC"
+                            }
+                        }
+                    },
+                    "location": {
+                        "path": "simple_dotnet_folder/UnitTest1.cs",
+                        "line": 4,
+                        "column": 4
+                    },
+                    "message": ""
+                }
+            ]
+        },
+        {
+            "metadata": {
+                "project_type": {
+                    "name": "aspnet",
+                    "version": "^8",
+                    "source_file_extensions": [
+                        "cs",
+                        "css",
+                        "htm",
+                        "html",
+                        "xhtml",
+                        "cshtml",
+                        "asp",
+                        "aspx"
+                    ],
+                    "metadata_file_extensions": [
+                        "csproj"
+                    ],
+                    "metadata_file_names": null
+                },
+                "project_data": {
+                    "name": "simple.csproj",
+                    "path": "simple_dotnet_folder/example.csproj",
+                    "dependencies": [
+                        {
+                            "name": "coverlet.collector",
+                            "version": "6.0.2"
+                        },
+                        {
+                            "name": "Microsoft.NET.Test.Sdk",
+                            "version": "17.12.0"
+                        },
+                        {
+                            "name": "xunit",
+                            "version": "2.9.2"
+                        },
+                        {
+                            "name": "xunit.runner.visualstudio",
+                            "version": "2.8.2"
+                        }
+                    ],
+                    "source_folders": [
+                        "simple_dotnet_folder"
+                    ],
+                    "source_files": [
+                        "simple_dotnet_folder/UnitTest1.cs"
+                    ]
+                }
+            },
+            "challenges": [
+                {
+                    "challenge": {
+                        "id": 69,
+                        "title": "Ignored test",
+                        "category": {
+                            "id": 13,
+                            "title": "Testing",
+                            "type": {
+                                "id": 1,
+                                "title": "Technical Challenge",
+                                "acronym": "TC"
+                            }
+                        }
+                    },
+                    "location": {
+                        "path": "simple_dotnet_folder/UnitTest1.cs",
+                        "line": 4,
+                        "column": 4
+                    },
+                    "message": ""
+                },
+                {
+                    "challenge": {
+                        "id": 69,
+                        "title": "Ignored test",
+                        "category": {
+                            "id": 13,
+                            "title": "Testing",
+                            "type": {
+                                "id": 1,
+                                "title": "Technical Challenge",
+                                "acronym": "TC"
+                            }
+                        }
+                    },
+                    "location": {
+                        "path": "simple_dotnet_folder/UnitTest2.cs",
+                        "line": 8,
+                        "column": 4
+                    },
+                    "message": ""
+                },
+                {
+                    "challenge": {
+                        "id": 124,
+                        "title": "Legacy dependencies",
+                        "category": {
+                            "id": 13,
+                            "title": "Technology",
                             "type": {
                                 "id": 1,
                                 "title": "Technical Challenge",

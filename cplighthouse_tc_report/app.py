@@ -3,11 +3,7 @@ from pathlib import Path
 from charts import create_pie_chart, create_distribution_bar_chart
 from aggrid import create_grid
 import pandas as pd
-from data_parsers.json_parser import (
-    parse_json_into_dataframe,
-    get_severity_distribution,
-    get_difficulty_distribution,
-)
+from data_parsers.json_parser import ReportDataFrameAnalyser, ReportJsonParser
 import json
 
 
@@ -25,28 +21,57 @@ def read_report_json(json_path: Path):
     return report_data
 
 
+logo_path = Path.cwd() / "cplighthouse_tc_report" / "images" / "logo.png"
+
+
 st.set_page_config(
     page_title="Project Report",
-    page_icon=Path.cwd() / "images" / "logo.png",
+    page_icon=logo_path,
     layout="wide",
 )
 
 st.markdown(
     """
-    <style>
-        .css-1v3fvcr {
-            margin-top: 0px;
-            margin-bottom: 0px;
-        }
-    </style>
-""",
+        <style>
+            header[data-testid="stHeader"] {
+                height: 6rem;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                text-align: center;
+            }
+            div[data-testid="stToolbar"] {
+                display: flex;
+                flex-direction: row;
+                -moz-box-align: center;
+                align-items: center;
+                top: auto;
+            }
+            img[data-testid="stLogo"] {
+                height: 3.5rem;
+            }
+        </style>
+    """,
     unsafe_allow_html=True,
 )
 
+
+st.logo(logo_path, size="large")
+
+json_path = Path.cwd() / "cplighthouse_tc_report" / "data" / "data.json"
+report_tc_parser = ReportJsonParser(json_path)
+project_reports = report_tc_parser.parse_reports_to_dataframes_by_project()
+
+with st.container():
+    selected_project = st.selectbox(
+        "Visualizando report do projeto:",
+        options=list(project_reports.keys()),
+    )
+
 # TODO this is just an example to test the script
-json_path = Path.cwd() / "data" / "data.json"
-report_data = read_report_json(json_path)
-df = parse_json_into_dataframe(report_data)
+
+df = project_reports[selected_project]
+report_analyser = ReportDataFrameAnalyser(df)
 
 
 severidades = ["CRÍTICA", "ALTA", "MÉDIA", "BAIXA"]
@@ -57,9 +82,9 @@ with st.container():
     with col1:
         with st.container(border=True):
             st.title("Severidade")
-            # TODO as cores nos graficos não estão sendo atribuidas corretamente
-            count, severity = get_severity_distribution(df)
+            count, severity = report_analyser.get_severity_distribution()
             fig, _ = create_pie_chart(
+                type="severity",
                 data=count,
                 labels=severity,
                 colors=["#FF0029", "#FF963B", "#FEE465", "#00F18E"],
@@ -69,8 +94,9 @@ with st.container():
     with col2:
         with st.container(border=True):
             st.title("Dificuldade")
-            count, difficulty = get_difficulty_distribution(df)
+            count, difficulty = report_analyser.get_difficulty_distribution()
             fig, _ = create_pie_chart(
+                type="difficulty",
                 data=count,
                 labels=difficulty,
                 colors=["#FF0029", "#FEE465", "#00F18E"],
@@ -80,22 +106,13 @@ with st.container():
     with col3:
         with st.container(border=True):
             st.title("TCs por categoria")
+            distribution_grid = (
+                report_analyser.get_normalized_severity_by_category()
+            )
             fig, _ = create_distribution_bar_chart(
-                data=[
-                    [30, 50, 20],
-                    [40, 50, 10],
-                    [20, 30, 50],
-                    [20, 30, 50],
-                    [40, 50, 10],
-                ],
-                labels=[
-                    "Categoria 1",
-                    "Categoria 2",
-                    "Categoria 3",
-                    "Categoria 4",
-                    "Categoria 5",
-                ],
-                colors=["#FF0029", "#FEE465", "#00F18E"],
+                data=distribution_grid.values.tolist(),
+                labels=distribution_grid.index.tolist(),
+                colors=["#00F18E", "#FEE465", "#FF963B", "#FF0029"],
                 size=(6, 2.07),
             )
             st.pyplot(fig)
@@ -143,58 +160,22 @@ with st.container():
             ),
         )
     with filter_inputs[3]:
-        st.text_input("", placeholder="Pesquisar...")
+        search_query = st.text_input("", placeholder="Pesquisar...")
 
 filters = {
-    "severidade": filter_severidade,
-    "dificuldade": filter_dificuldade,
-    "categoria": filter_categoria,
+    "severity": filter_severidade,
+    "difficulty": filter_dificuldade,
+    "category": filter_categoria,
 }
 
-data = [
-    {
-        "severidade": "Alta",
-        "dificuldade": "Baixa",
-        "technical_challenge": "God Class",
-        "categoria": "Code",
-        "qtd": 1,
-        "description": """
-            Requirement: The pipeline must have automated unit tests
-            Recommendation: Ensure to use ...
-        """,
-    },
-    {
-        "severidade": "Média",
-        "dificuldade": "Média",
-        "technical_challenge": "Dependency fuzzy version",
-        "categoria": "Building",
-        "qtd": 5,
-        "description": """
-            Requirement: The pipeline must have automated unit tests
-            Recommendation: Ensure to use ...
-        """,
-    },
-    {
-        "severidade": "Baixa",
-        "dificuldade": "Alta",
-        "technical_challenge": "Lack of automated tests in the pipeline",
-        "categoria": "Testing",
-        "qtd": 3,
-        "description": """
-            Requirement: The pipeline must have automated unit tests
-            Recommendation: Ensure to use ...
-        """,
-    },
-]
 
-df = pd.DataFrame(data)
-
+df = report_analyser.grouped_report_df
 df.to_dict()
 with st.container(border=True):
     st.title(
         "Challenges",
     )
-    grid_response = create_grid(df, filters)
+    grid_response = create_grid(df, filters, search_query)
 
-    st.components.v1.html(grid_response, scrolling=True)
+    st.components.v1.html(grid_response, scrolling=True, height=600)
     # draw_grid(df, filters)

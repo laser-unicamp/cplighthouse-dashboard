@@ -21,36 +21,40 @@ class ReportJsonParser:
             report_data = json.load(file)
         return report_data
 
-    def parse_json_into_dataframe(self) -> pd.DataFrame:
-        data = []
+    def parse_reports_to_dataframes_by_project(self) -> dict:
+        project_reports = {}
         for report in self.report_data["reports"]:
-            for challenge_entry in report["challenges"]:
-                challenge = challenge_entry["challenge"]
-                location = challenge_entry["location"]
-                challenge_info = self.csv_parser.fetch_row_by_key(
-                    "TC_ID", challenge["id"]
-                )
-                data.append(
-                    {
-                        "category": challenge["category"]["title"],
-                        "technical_challenge": challenge["title"],
-                        "difficulty": challenge_info["TC_Difficulty_Level"],
-                        "severity": challenge_info["TC_Severity"],
-                        "location": {
-                            "path": location["path"],
-                            "line": location["line"],
-                            "column": location["column"],
-                        },
-                        "description": {
-                            "requirement": challenge_info["REQ_Description"],
-                            "recommendation": challenge_info[
-                                "REC_Description_Portuguese"
-                            ],
-                        },
-                    }
-                )
-        df = pd.DataFrame(data)
-        return df
+            project_name = report["metadata"]["project_data"]["name"]
+            challenges_df = self.get_report_challenges_as_dataframe(report)
+            project_reports[project_name] = challenges_df
+        return project_reports
+
+    def get_report_challenges_as_dataframe(self, report):
+        data = []
+        for challenge_entry in report["challenges"]:
+            challenge = challenge_entry["challenge"]
+            location = challenge_entry["location"]
+            challenge_info = self.csv_parser.fetch_row_by_key(
+                "TC_ID", challenge["id"]
+            )
+            data.append(
+                {
+                    "category": challenge["category"]["title"],
+                    "technical_challenge": challenge["title"],
+                    "difficulty": challenge_info["TC_Difficulty_Level"],
+                    "severity": challenge_info["TC_Severity"],
+                    "location": {
+                        "path": location["path"],
+                        "line": location["line"],
+                        "column": location["column"],
+                    },
+                    "requirement": challenge_info["REQ_Description"],
+                    "recommendation": challenge_info[
+                        "REC_Description_Portuguese"
+                    ],
+                }
+            )
+        return pd.DataFrame(data)
 
 
 class ReportDataFrameAnalyser:
@@ -66,6 +70,8 @@ class ReportDataFrameAnalyser:
                     "category",
                     "severity",
                     "difficulty",
+                    "requirement",
+                    "recommendation",
                 ]
             )
             .agg(
@@ -102,5 +108,12 @@ class ReportDataFrameAnalyser:
             index=self.report_df["category"],
             columns=self.report_df["severity"],
         ).reindex(columns=severity_levels, fill_value=0)
-        breakpoint()
+
         return distribution_grid
+
+    def get_normalized_severity_by_category(self) -> pd.DataFrame:
+        distribution_grid = self.get_severity_by_category()
+        normalized_distribution = (
+            distribution_grid.div(distribution_grid.sum(axis=1), axis=0) * 100
+        )
+        return normalized_distribution
