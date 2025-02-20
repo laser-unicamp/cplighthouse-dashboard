@@ -2,8 +2,8 @@ import streamlit as st
 from pathlib import Path
 from charts import create_pie_chart, create_distribution_bar_chart
 from aggrid import create_grid
-import pandas as pd
 from data_parsers.json_parser import ReportDataFrameAnalyser, ReportJsonParser
+
 import json
 
 
@@ -73,7 +73,6 @@ with st.container():
 df = project_reports[selected_project]
 report_analyser = ReportDataFrameAnalyser(df)
 
-
 severidades = ["CRÍTICA", "ALTA", "MÉDIA", "BAIXA"]
 
 with st.container():
@@ -82,26 +81,23 @@ with st.container():
     with col1:
         with st.container(border=True):
             st.title("Severidade")
-            count, severity = report_analyser.get_severity_distribution()
-            fig, _ = create_pie_chart(
-                type="severity",
-                data=count,
-                labels=severity,
-                colors=["#FF0029", "#FF963B", "#FEE465", "#00F18E"],
+
+            distribution = report_analyser.get_severity_distribution()
+            create_pie_chart(
+                "severity",
+                distribution,
+                "count",
             )
-            st.pyplot(fig)
 
     with col2:
         with st.container(border=True):
             st.title("Dificuldade")
-            count, difficulty = report_analyser.get_difficulty_distribution()
-            fig, _ = create_pie_chart(
-                type="difficulty",
-                data=count,
-                labels=difficulty,
-                colors=["#FF0029", "#FEE465", "#00F18E"],
+            distribution = report_analyser.get_difficulty_distribution()
+            create_pie_chart(
+                "difficulty",
+                distribution,
+                "count",
             )
-            st.pyplot(fig)
 
     with col3:
         with st.container(border=True):
@@ -109,13 +105,11 @@ with st.container():
             distribution_grid = (
                 report_analyser.get_normalized_severity_by_category()
             )
-            fig, _ = create_distribution_bar_chart(
-                data=distribution_grid.values.tolist(),
-                labels=distribution_grid.index.tolist(),
-                colors=["#00F18E", "#FEE465", "#FF963B", "#FF0029"],
-                size=(6, 2.07),
+
+            create_distribution_bar_chart(
+                distribution_grid,
+                size=(6, 2.3),
             )
-            st.pyplot(fig)
 
 # Use cache for reading the json data
 

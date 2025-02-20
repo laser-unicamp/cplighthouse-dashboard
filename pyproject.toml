@@ -12,6 +12,7 @@ matplotlib = "^3.10.0"
 numpy = "^2.2.2"
 streamlit-aggrid = "^1.1.0"
 pandas = "^2.2.3"
+taskipy = "^1.14.1"
 
 
 [tool.poetry.group.dev.dependencies]
@@ -23,3 +24,7 @@ build-backend = "poetry.core.masonry.api"
 
 [tool.black]
 line-length = 79
+
+[tool.taskipy.tasks]
+run = { cmd = "python -m streamlit run cplighthouse_tc_report/app.py", help = "run streamlit app" }
+test = { cmd = "pytest", help = "run tests" }

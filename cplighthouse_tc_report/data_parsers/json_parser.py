@@ -89,18 +89,16 @@ class ReportDataFrameAnalyser:
         distribution = self.grouped_report_df.groupby([column_name]).agg(
             count=("quantity", "sum")
         )
-        count = distribution["count"].tolist()
-        value = distribution.index.tolist()
-        return count, value
+        return distribution
 
     def get_severity_distribution(self):
-        count, severity = self.get_distribution_in_column("severity")
-        return count, severity
+        distribution = self.get_distribution_in_column("severity")
+        return distribution
 
     def get_difficulty_distribution(self):
-        count, difficulty = self.get_distribution_in_column("difficulty")
+        distribution = self.get_distribution_in_column("difficulty")
 
-        return count, difficulty
+        return distribution
 
     def get_severity_by_category(self) -> pd.DataFrame:
         severity_levels = ["1", "2", "3", "4"]
