@@ -2,6 +2,10 @@ from pathlib import Path
 import pandas as pd
 from cplighthouse_tc_report.data_parsers.csv_parser import CSVParser
 import json
+from cplighthouse_tc_report.data_parsers.data_storage import (
+    load_project_challenge_info,
+    SavedDataForProjectNotFound,
+)
 
 gap_analysis_path = (
     Path.cwd()
@@ -25,11 +29,52 @@ class ReportJsonParser:
         project_reports = {}
         for report in self.report_data["reports"]:
             project_name = report["metadata"]["project_data"]["name"]
-            challenges_df = self.get_report_challenges_as_dataframe(report)
+            challenges_df = self.get_report_challenges_as_dataframe(
+                report, project_name
+            )
+            challenges_df = self.group_report_dataframe_by_tc(challenges_df)
             project_reports[project_name] = challenges_df
         return project_reports
 
-    def get_report_challenges_as_dataframe(self, report):
+    def fetch_value_in_dataframe(
+        self, saved_data, default_data, category, default_header
+    ) -> int:
+        value = (
+            saved_data[category].values[0]
+            if category in saved_data
+            else default_data[default_header]
+        )
+        return int(value)
+
+    def check_challenge_saved_data(
+        self, project_name: str, challenge_id: int, challenge_default_info
+    ):
+        try:
+            saved_project_data = load_project_challenge_info(project_name)
+        except SavedDataForProjectNotFound:
+            difficulty = int(challenge_default_info["TC_Difficulty_Level"])
+            severity = int(challenge_default_info["TC_Severity"])
+            return severity, difficulty
+
+        saved_challenge_data = saved_project_data.loc[
+            saved_project_data["tc_id"] == challenge_id
+        ]
+        difficulty = self.fetch_value_in_dataframe(
+            saved_challenge_data,
+            challenge_default_info,
+            category="difficulty",
+            default_header="TC_Difficulty_Level",
+        )
+        severity = self.fetch_value_in_dataframe(
+            saved_challenge_data,
+            challenge_default_info,
+            category="severity",
+            default_header="TC_Severity",
+        )
+        return severity, difficulty
+
+    def get_report_challenges_as_dataframe(self, report, project_name):
+
         data = []
         for challenge_entry in report["challenges"]:
             challenge = challenge_entry["challenge"]
@@ -37,12 +82,20 @@ class ReportJsonParser:
             challenge_info = self.csv_parser.fetch_row_by_key(
                 "TC_ID", challenge["id"]
             )
+
+            severity, difficulty = self.check_challenge_saved_data(
+                project_name,
+                challenge["id"],
+                challenge_default_info=challenge_info,
+            )
+
             data.append(
                 {
+                    "tc_id": challenge["id"],
                     "category": challenge["category"]["title"],
                     "technical_challenge": challenge["title"],
-                    "difficulty": challenge_info["TC_Difficulty_Level"],
-                    "severity": challenge_info["TC_Severity"],
+                    "difficulty": difficulty,
+                    "severity": severity,
                     "location": {
                         "path": location["path"],
                         "line": location["line"],
@@ -56,16 +109,11 @@ class ReportJsonParser:
             )
         return pd.DataFrame(data)
 
-
-class ReportDataFrameAnalyser:
-    def __init__(self, report_df):
-        self.report_df = report_df
-        self.grouped_report_df = self.group_report_dataframe_by_tc()
-
-    def group_report_dataframe_by_tc(self) -> pd.DataFrame:
+    def group_report_dataframe_by_tc(self, report_df) -> pd.DataFrame:
         grouped_df = (
-            self.report_df.groupby(
+            report_df.groupby(
                 [
+                    "tc_id",
                     "technical_challenge",
                     "category",
                     "severity",
@@ -82,11 +130,16 @@ class ReportDataFrameAnalyser:
         )
         return grouped_df
 
+
+class ReportDataFrameAnalyser:
+    def __init__(self, report_df):
+        self.report_df = report_df
+
     def get_distribution_in_column(
         self,
         column_name: str,
     ) -> pd.DataFrame:
-        distribution = self.grouped_report_df.groupby([column_name]).agg(
+        distribution = self.report_df.groupby([column_name]).agg(
             count=("quantity", "sum")
         )
         return distribution
@@ -97,15 +150,21 @@ class ReportDataFrameAnalyser:
 
     def get_difficulty_distribution(self):
         distribution = self.get_distribution_in_column("difficulty")
-
         return distribution
 
     def get_severity_by_category(self) -> pd.DataFrame:
-        severity_levels = ["1", "2", "3", "4"]
+        severity_levels = [1, 2, 3, 4]
         distribution_grid = pd.crosstab(
             index=self.report_df["category"],
             columns=self.report_df["severity"],
-        ).reindex(columns=severity_levels, fill_value=0)
+            values=self.report_df["quantity"],
+            aggfunc="sum",
+            dropna=False,
+        ).fillna(0)
+
+        distribution_grid = distribution_grid.reindex(
+            columns=severity_levels, fill_value=0
+        )
 
         return distribution_grid
 
