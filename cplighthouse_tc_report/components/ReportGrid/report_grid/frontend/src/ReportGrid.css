@@ -1,0 +1,114 @@
+table {
+	width: 100%;
+	border: 1px solid #999;
+	font-family: sans-serif;
+	font-size: 14px;
+	border-collapse: collapse;
+}
+
+thead {
+	font-family: Arial;
+	background-color: #E6E6E6;
+	font-weight: bold;
+	text-align: left;
+}
+
+th {
+	border: 1px solid #999;
+	padding: 4px;
+}
+
+tbody tr {
+	border-top: 1px solid #DDD;
+	height: 34px;
+}
+
+button:focus-visible {
+	outline: 1px dashed gray;
+}
+
+
+.highlight-text {
+	color: #5500F5;
+}
+
+.align-center {
+	vertical-align: middle;
+	text-align: center;
+}
+
+.expanded-row {
+	padding-inline: 2em;
+	padding-bottom: 0.8em;
+	padding-top: 0.8em;
+	border: none;
+}
+
+.popup {
+	position: absolute;
+	z-index: 1000;
+	background-color: white;
+	filter: drop-shadow(0 0 0.15rem black);
+	padding: 4px;
+	border-radius: 5px;
+}
+
+.color-scheme {
+	display: block;
+	margin: 0 auto;
+	border-radius: 4px;
+	width: 2rem;
+	height: 1rem;
+}
+
+.category-display {
+	display: block;
+	margin: 0 auto;
+	border: 2px solid gray;
+	border-radius: 5px;
+	padding-inline: 0.2em;
+	text-align: center;
+	width: 10em;
+	min-width: 5em;
+}
+
+.quantity-display {
+	display: inline-block;
+	min-width: 1em;
+	max-height: 1em;
+	padding: 0.2em;
+	text-align: center;
+	border: 2px solid gray;
+	border-radius: 5px;
+	line-height: 1;
+}
+
+.quantity-display:hover {
+	color: #5500F5;
+	border: 2px solid #5500F5;
+	cursor: pointer;
+}
+
+.clean-button {
+	display: block;
+	margin: 0 auto;
+	background-color: transparent;
+	border: 0;
+	outline: none;
+}
+
+.edit-display {
+	display: flex;
+	flex-direction: column;
+	justify-content: space-around;
+	padding-inline: 1em;
+	padding-bottom: 0.5em;
+	height: 10em;
+}
+
+.location-display {
+	width: 25em;
+	padding-inline: 2em;
+	padding-bottom: 0.2em;
+	padding-top: 0.2em;
+}
