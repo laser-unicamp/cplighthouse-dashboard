@@ -1,4 +1,5 @@
 from pathlib import Path
+import pytest
 import json
 from cplighthouse_tc_report.data_parsers.json_parser import (
     ReportJsonParser,
@@ -127,6 +128,7 @@ def simple_report_file(tmp_path):
 
 
 def test_parsed_json_should_contain_one_project_report(simple_report_file):
+    print(f"File path: {simple_report_file}")  # Adicione um prin  aqui
     assert simple_report_file.exists()
     # when
     report_parser = ReportJsonParser(simple_report_file)
