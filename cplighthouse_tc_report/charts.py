@@ -1,29 +1,39 @@
-import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from aggrid import decoding
 import streamlit as st
+
+decoding = {
+    "difficulty": {
+        3: "Alta",
+        2: "Média",
+        1: "Baixa",
+    },
+    "severity": {
+        4: "Crítica",
+        3: "Alta",
+        2: "Média",
+        1: "Baixa",
+    },
+}
 
 color_scheme = {
     "severity": {
-        "4": "#FF0029",
-        "3": "#FF963B",
-        "2": "#FEE465",
-        "1": "#00F18E",
+        4: "#FF0029",
+        3: "#FF963B",
+        2: "#FEE465",
+        1: "#00F18E",
     },
     "difficulty": {
-        "3": "#FF0029",
-        "2": "#FEE465",
-        "1": "#00F18E",
+        3: "#FF0029",
+        2: "#FEE465",
+        1: "#00F18E",
     },
 }
 
 
 def translate_labels(data, category):
-    inverse_decoding = {v: k for k, v in decoding[category].items()}
-    translated_labels = [
-        inverse_decoding.get(str(value), str(value)) for value in data
-    ]
+    label_decoding = decoding[category]
+    translated_labels = [label_decoding.get(value, value) for value in data]
     return translated_labels
 
 
