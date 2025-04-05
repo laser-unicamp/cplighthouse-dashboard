@@ -140,7 +140,6 @@ with st.container():
             "Dificuldade", options=list(dificuldade_options.keys())
         )
         filter_dificuldade = dificuldade_options[dificuldade_label]
-    # TODO evitar de passar para set e depois para list
     with filter_inputs[2]:
         categorias = sorted(set(report_analyser.report_df.category))
         filter_categoria = st.selectbox("Categoria", ["Todas"] + categorias)

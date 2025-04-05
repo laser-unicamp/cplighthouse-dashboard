@@ -145,9 +145,6 @@ def test_project_reports_should_contain_example_csproj(simple_report_file):
     assert "test.csproj" in report_df
 
 
-# TODO refatorar os testes para refletir multiplos projetos
-
-
 def test_parsed_json_dataframe_should_contain_2_rows(simple_report_file):
     # when
     report_parser = ReportJsonParser(simple_report_file)
