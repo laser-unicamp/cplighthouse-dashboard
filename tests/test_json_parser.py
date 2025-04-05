@@ -1,4 +1,5 @@
 from pathlib import Path
+import pytest
 import json
 from cplighthouse_tc_report.data_parsers.json_parser import (
     ReportJsonParser,
@@ -141,9 +142,6 @@ def test_project_reports_should_contain_example_csproj(simple_report_file):
     report_df = report_parser.parse_reports_to_dataframes_by_project()
     # then
     assert "test.csproj" in report_df
-
-
-# TODO refatorar os testes para refletir multiplos projetos
 
 
 def test_parsed_json_dataframe_should_contain_2_rows(simple_report_file):
