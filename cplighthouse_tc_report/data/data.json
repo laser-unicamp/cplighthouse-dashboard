@@ -370,7 +370,9 @@
                         "simple_dotnet_folder"
                     ],
                     "source_files": [
-                        "simple_dotnet_folder/UnitTest1.cs"
+                        "simple_dotnet_folder/UnitTest1.cs",
+                        "simple_dotnet_folder/longPathString/this/is/a/very/long/path/to/make/the/directory/structure/as/long/as/possible/longPathString.cs",
+                        "simple_dotnet_folder/veryLongFileNameForDemonstration.cs"
                     ]
                 }
             },
@@ -390,7 +392,7 @@
                         }
                     },
                     "location": {
-                        "path": "simple_dotnet_folder/UnitTest1.cs",
+                        "path": "simple_dotnet_folder/longPathString/this/is/a/very/long/path/to/make/the/directory/structure/as/long/as/possible/longPathString.cs",
                         "line": 4,
                         "column": 4
                     },
@@ -411,7 +413,7 @@
                         }
                     },
                     "location": {
-                        "path": "simple_dotnet_folder/UnitTest2.cs",
+                        "path": "simple_dotnet_folder/veryLongFileNameForDemonstration.cs",
                         "line": 8,
                         "column": 4
                     },

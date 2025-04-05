@@ -1,5 +1,4 @@
 from pathlib import Path
-import pytest
 import json
 from cplighthouse_tc_report.data_parsers.json_parser import (
     ReportJsonParser,
@@ -31,8 +30,8 @@ simple_report = {
                     "metadata_file_names": None,
                 },
                 "project_data": {
-                    "name": "example.csproj",
-                    "path": "simple_dotnet_folder/example.csproj",
+                    "name": "test.csproj",
+                    "path": "simple_dotnet_folder/test.csproj",
                     "dependencies": [
                         {"name": "coverlet.collector", "version": "6.0.2"},
                         {
@@ -52,8 +51,8 @@ simple_report = {
             "challenges": [
                 {
                     "challenge": {
-                        "id": 69,
-                        "title": "Ignored test",
+                        "id": 7,
+                        "title": "Skip failed tests",
                         "category": {
                             "id": 13,
                             "title": "Testing",
@@ -92,6 +91,27 @@ simple_report = {
                     },
                     "message": "",
                 },
+                {
+                    "challenge": {
+                        "id": 69,
+                        "title": "Ignored test",
+                        "category": {
+                            "id": 13,
+                            "title": "Testing",
+                            "type": {
+                                "id": 1,
+                                "title": "Technical Challenge",
+                                "acronym": "TC",
+                            },
+                        },
+                    },
+                    "location": {
+                        "path": "simple_dotnet_folder/UnitTest2.cs",
+                        "line": 16,
+                        "column": 4,
+                    },
+                    "message": "",
+                },
             ],
         }
     ]
@@ -107,6 +127,7 @@ def simple_report_file(tmp_path):
 
 
 def test_parsed_json_should_contain_one_project_report(simple_report_file):
+    assert simple_report_file.exists()
     # when
     report_parser = ReportJsonParser(simple_report_file)
     report_df = report_parser.parse_reports_to_dataframes_by_project()
@@ -119,7 +140,7 @@ def test_project_reports_should_contain_example_csproj(simple_report_file):
     report_parser = ReportJsonParser(simple_report_file)
     report_df = report_parser.parse_reports_to_dataframes_by_project()
     # then
-    assert "example.csproj" in report_df
+    assert "test.csproj" in report_df
 
 
 # TODO refatorar os testes para refletir multiplos projetos
@@ -130,7 +151,7 @@ def test_parsed_json_dataframe_should_contain_2_rows(simple_report_file):
     report_parser = ReportJsonParser(simple_report_file)
     report_df = report_parser.parse_reports_to_dataframes_by_project()
     # then
-    assert len(report_df["example.csproj"]) == 2
+    assert len(report_df["test.csproj"]) == 2
 
 
 def test_parsed_json_dataframe_should_have_6_columns(simple_report_file):
@@ -138,60 +159,47 @@ def test_parsed_json_dataframe_should_have_6_columns(simple_report_file):
     report_parser = ReportJsonParser(simple_report_file)
     report_df = report_parser.parse_reports_to_dataframes_by_project()
     # then
-    assert len(report_df["example.csproj"].columns) == 7
+    assert len(report_df["test.csproj"].columns) == 9
 
 
-def test_both_rows_of_dataframe_should_be_share_the_same_tc(
+def test_group_report_by_tc_should_return_a_dataframe_with_2_row(
     simple_report_file,
 ):
     # when
     report_parser = ReportJsonParser(simple_report_file)
     report_df = report_parser.parse_reports_to_dataframes_by_project()
-    first_row_tc = report_df["example.csproj"].iloc[0]["technical_challenge"]
-    second_row_tc = report_df["example.csproj"].iloc[1]["technical_challenge"]
+    report_analyser = ReportDataFrameAnalyser(report_df["test.csproj"])
+    grouped_report = report_analyser.report_df
     # then
-    assert first_row_tc == second_row_tc
-    assert first_row_tc == "Ignored test"
+    assert len(grouped_report) == 2
 
 
-def test_group_report_by_tc_should_return_a_dataframe_with_1_row(
+def test_grouped_report_by_tc_second_row_qtd_should_equals_2(
     simple_report_file,
 ):
     # when
     report_parser = ReportJsonParser(simple_report_file)
     report_df = report_parser.parse_reports_to_dataframes_by_project()
-    report_analyser = ReportDataFrameAnalyser(report_df["example.csproj"])
-    grouped_report = report_analyser.group_report_dataframe_by_tc()
-    # then
-    assert len(grouped_report) == 1
-
-
-def test_grouped_report_by_tc_first_row_qtd_should_equals_2(
-    simple_report_file,
-):
-    # when
-    report_parser = ReportJsonParser(simple_report_file)
-    report_df = report_parser.parse_reports_to_dataframes_by_project()
-    report_analyser = ReportDataFrameAnalyser(report_df["example.csproj"])
-    grouped_report = report_analyser.group_report_dataframe_by_tc()
-    first_row_qtd = grouped_report.iloc[0]["quantity"]
+    report_analyser = ReportDataFrameAnalyser(report_df["test.csproj"])
+    grouped_report = report_analyser.report_df
+    first_row_qtd = grouped_report.iloc[1]["quantity"]
     # then
     assert first_row_qtd == 2
 
 
-def test_grouped_report_by_tc_first_row_should_contain_2_locations(
+def test_grouped_report_by_tc_second_row_should_contain_2_locations(
     simple_report_file,
 ):
     # given
     expected_location = [
         {
-            "path": "simple_dotnet_folder/UnitTest1.cs",
-            "line": 4,
+            "path": "simple_dotnet_folder/UnitTest2.cs",
+            "line": 8,
             "column": 4,
         },
         {
             "path": "simple_dotnet_folder/UnitTest2.cs",
-            "line": 8,
+            "line": 16,
             "column": 4,
         },
     ]
@@ -199,9 +207,9 @@ def test_grouped_report_by_tc_first_row_should_contain_2_locations(
     # when
     report_parser = ReportJsonParser(simple_report_file)
     report_df = report_parser.parse_reports_to_dataframes_by_project()
-    report_analyser = ReportDataFrameAnalyser(report_df["example.csproj"])
-    grouped_report = report_analyser.group_report_dataframe_by_tc()
-    first_row_loc = grouped_report.iloc[0]["location"]
+    report_analyser = ReportDataFrameAnalyser(report_df["test.csproj"])
+    grouped_report = report_analyser.report_df
+    first_row_loc = grouped_report.iloc[1]["location"]
     # then
     assert len(first_row_loc) == 2
     assert first_row_loc == expected_location
@@ -213,17 +221,19 @@ def test_get_difficulty_distribution_on_report_should_return_2_low_levels(
     # when
     report_parser = ReportJsonParser(simple_report_file)
     report_df = report_parser.parse_reports_to_dataframes_by_project()
-    report_analyser = ReportDataFrameAnalyser(report_df["example.csproj"])
-    count, difficulty = report_analyser.get_difficulty_distribution()
+    report_analyser = ReportDataFrameAnalyser(report_df["test.csproj"])
+    distribution = report_analyser.get_difficulty_distribution()
     # then
-    assert count == [2]
-    assert difficulty == ["1"]
+    low_level = 1
+    assert distribution.loc[low_level, "count"] == 2
 
 
-def test_distribution_for_testing_show_1_medium_and_3_low_severities():
-    report_parser = ReportJsonParser(project_report_path)
+def test_distribution_for_testing_show_1_medium_and_1_low_severities(
+    simple_report_file,
+):
+    report_parser = ReportJsonParser(simple_report_file)
     report_df = report_parser.parse_reports_to_dataframes_by_project()
-    report_analyser = ReportDataFrameAnalyser(report_df["example.csproj"])
+    report_analyser = ReportDataFrameAnalyser(report_df["test.csproj"])
     severity_by_category = report_analyser.get_severity_by_category()
 
-    assert severity_by_category.loc["Testing"].tolist() == [3, 1, 0, 0]
+    assert severity_by_category.loc["Testing"].tolist() == [2, 1, 0, 0]
