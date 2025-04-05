@@ -1,27 +1,19 @@
+import pandas as pd
 import streamlit as st
 from pathlib import Path
 from charts import create_pie_chart, create_distribution_bar_chart
-from aggrid import create_grid
 from data_parsers.json_parser import ReportDataFrameAnalyser, ReportJsonParser
-
-import json
-
-
-SEVERITY_COLOR_MAP = {
-    "Fácil": "#00F18E",
-    "Médio": "#FEE465",
-    "Difícil": "#FF963B",
-    "Crítico": "#FF0029",
-}
+from cplighthouse_tc_report.components.ReportGrid.report_grid import (
+    report_grid,
+)
+from cplighthouse_tc_report.data_parsers.data_storage import (
+    save_project_challenge_info,
+)
 
 
-def read_report_json(json_path: Path):
-    with open(json_path, "r") as file:
-        report_data = json.load(file)
-    return report_data
-
-
-logo_path = Path.cwd() / "cplighthouse_tc_report" / "images" / "logo.png"
+logo_path = (
+    Path.cwd() / "cplighthouse_tc_report" / "data" / "images" / "logo.png"
+)
 
 
 st.set_page_config(
@@ -30,28 +22,30 @@ st.set_page_config(
     layout="wide",
 )
 
+
+# Styling block for customizing the page header appearance
 st.markdown(
-    """
+        """
         <style>
-            header[data-testid="stHeader"] {
-                height: 6rem;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                text-align: center;
+        header[data-testid="stHeader"] {
+            height: 6rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
             }
-            div[data-testid="stToolbar"] {
-                display: flex;
-                flex-direction: row;
-                -moz-box-align: center;
-                align-items: center;
-                top: auto;
+        div[data-testid="stToolbar"] {
+            display: flex;
+            flex-direction: row;
+            -moz-box-align: center;
+            align-items: center;
+            top: auto;
             }
-            img[data-testid="stLogo"] {
-                height: 3.5rem;
+        img[data-testid="stLogo"] {
+            height: 3.5rem;
             }
         </style>
-    """,
+        """,
     unsafe_allow_html=True,
 )
 
@@ -68,12 +62,15 @@ with st.container():
         options=list(project_reports.keys()),
     )
 
-# TODO this is just an example to test the script
+if "reports" not in st.session_state:
+    st.session_state.reports = project_reports
+    st.session_state.df = project_reports[selected_project]
 
-df = project_reports[selected_project]
-report_analyser = ReportDataFrameAnalyser(df)
 
-severidades = ["CRÍTICA", "ALTA", "MÉDIA", "BAIXA"]
+report_analyser = ReportDataFrameAnalyser(
+    st.session_state.reports[selected_project]
+)
+
 
 with st.container():
     col1, col2, col3 = st.columns([1, 1, 2])
@@ -111,50 +108,51 @@ with st.container():
                 size=(6, 2.3),
             )
 
-# Use cache for reading the json data
 
 st.write("")
 st.write("")
 
+severidade_options = {
+    "Todas": None,
+    "Crítica": 4,
+    "Alta": 3,
+    "Média": 2,
+    "Baixa": 1,
+}
+
+dificuldade_options = {
+    "Todas": None,
+    "Alta": 3,
+    "Média": 2,
+    "Baixa": 1,
+}
 
 with st.container():
     filter_inputs = st.columns([1, 1, 1, 2])
 
     with filter_inputs[0]:
-        filter_severidade = st.selectbox(
-            "Severidade",
-            options=(
-                "Todas",
-                "Crítica",
-                "Alta",
-                "Média",
-                "Baixa",
-            ),
+        severidade_label = st.selectbox(
+            "Severidade", options=list(severidade_options.keys())
         )
+        filter_severidade = severidade_options[severidade_label]
     with filter_inputs[1]:
-        filter_dificuldade = st.selectbox(
-            "Dificuldade",
-            options=(
-                "Todas",
-                "Alta",
-                "Média",
-                "Baixa",
-            ),
+        dificuldade_label = st.selectbox(
+            "Dificuldade", options=list(dificuldade_options.keys())
         )
+        filter_dificuldade = dificuldade_options[dificuldade_label]
+    # TODO evitar de passar para set e depois para list
     with filter_inputs[2]:
-        filter_categoria = st.selectbox(
-            "Categoria",
-            options=(
-                "Todas",
-                "Architecture",
-                "Testing",
-                "Building",
-                "Code",
-                "Technology",
-            ),
+        categorias = sorted(set(report_analyser.report_df.category))
+        filter_categoria = st.selectbox("Categoria", ["Todas"] + categorias)
+        filter_categoria = (
+            None if filter_categoria == "Todas" else filter_categoria
         )
     with filter_inputs[3]:
-        search_query = st.text_input("", placeholder="Pesquisar...")
+        search_query = st.text_input(
+            "Pesquisar",
+            placeholder="Pesquisar...",
+            label_visibility="hidden",
+        )
 
 filters = {
     "severity": filter_severidade,
@@ -163,13 +161,24 @@ filters = {
 }
 
 
-df = report_analyser.grouped_report_df
-df.to_dict()
 with st.container(border=True):
     st.title(
         "Challenges",
     )
-    grid_response = create_grid(df, filters, search_query)
+    data = report_grid(
+        data=report_analyser.report_df.to_dict(orient="records"),
+        filters=filters,
+        key="report_grid",
+        search_query=search_query,
+    )
 
-    st.components.v1.html(grid_response, scrolling=True, height=600)
-    # draw_grid(df, filters)
+if data:
+    updated_df = pd.DataFrame(data)
+    if not st.session_state.df.equals(updated_df):
+        st.session_state.df = updated_df
+        st.session_state.reports[selected_project] = updated_df
+        save_project_challenge_info(
+            project_name=selected_project,
+            challenge_info=st.session_state.reports[selected_project],
+        )
+        st.rerun()

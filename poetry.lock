@@ -1209,17 +1209,6 @@ files = [
 six = ">=1.5"
 
 [[package]]
-name = "python-decouple"
-version = "3.8"
-description = "Strict separation of settings from code."
-optional = false
-python-versions = "*"
-files = [
-    {file = "python-decouple-3.8.tar.gz", hash = "sha256:ba6e2657d4f376ecc46f77a3a615e058d93ba5e465c01bbe57289bfb7cce680f"},
-    {file = "python_decouple-3.8-py3-none-any.whl", hash = "sha256:d0d45340815b25f4de59c974b855bb38d03151d81b037d9e3f463b0c9f8cbd66"},
-]
-
-[[package]]
 name = "pytz"
 version = "2024.2"
 description = "World timezone definitions, modern and historical"
@@ -1455,20 +1444,18 @@ watchdog = {version = ">=2.1.5,<7", markers = "platform_system != \"Darwin\""}
 snowflake = ["snowflake-connector-python (>=2.8.0)", "snowflake-snowpark-python[modin] (>=1.17.0)"]
 
 [[package]]
-name = "streamlit-aggrid"
-version = "1.1.0"
-description = "Streamlit component implementation of ag-grid"
+name = "streamlit-custom-component"
+version = "0.2"
+description = "A package to create custom Streamlit components easily."
 optional = false
-python-versions = ">=3.10"
+python-versions = "*"
 files = [
-    {file = "streamlit_aggrid-1.1.0-py3-none-any.whl", hash = "sha256:216b3880a325f1e900b3a43d840503a33031e9ef9d94178c2d22628ada17f946"},
-    {file = "streamlit_aggrid-1.1.0.tar.gz", hash = "sha256:4541d135de98acc5796676bc1ed9564612ef6a88ec0cd99a0875f20c0f1fecc8"},
+    {file = "streamlit_custom_component-0.2-py3-none-any.whl", hash = "sha256:1a224c5ac0aae51b35b41600c02ff2b01f33d7c96a0a0e403d5d24b88352061e"},
+    {file = "streamlit_custom_component-0.2.tar.gz", hash = "sha256:49b3818882f07552970c15ab84409358c5e93e675c23ad802548c5ef908e43a0"},
 ]
 
 [package.dependencies]
-pandas = ">=1.4.0"
-python-decouple = "*"
-streamlit = ">=1.2"
+streamlit = "*"
 
 [[package]]
 name = "taskipy"
@@ -1658,4 +1645,4 @@ watchmedo = ["PyYAML (>=3.10)"]
 [metadata]
 lock-version = "2.0"
 python-versions = "^3.11"
-content-hash = "60567505122a552cff4419de71b77dabb36742c71b44c99c5f466eba9fdfee6e"
+content-hash = "124c9f74e34229321556510019aa7caef55fc4a01fbfeef5f6446d698cb79552"
