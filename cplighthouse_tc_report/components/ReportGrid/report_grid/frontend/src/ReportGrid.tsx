@@ -95,7 +95,12 @@ function ReportGrid({ args }: ComponentProps): ReactElement {
 								<td>
 									<ColorScheme value={tc.difficulty} type="difficulty" />
 								</td>
-								<td>{tc.technical_challenge}</td>
+								<td>
+									<div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+										{tc.technical_challenge}
+										<DescriptionDisplay description={tc.description} />
+									</div>
+								</td>
 								<td>
 									<div className="category-display">{tc.category}</div>
 								</td>

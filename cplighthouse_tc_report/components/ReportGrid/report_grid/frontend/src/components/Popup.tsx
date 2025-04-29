@@ -1,13 +1,15 @@
-import React, { useEffect, useRef, useState, useLayoutEffect } from "react";
+import React, { useEffect, useRef, useState, useLayoutEffect, CSSProperties } from "react";
 
 const Popup = ({
     children,
     targetRef,
     onClose,
+    style,
 }: {
     children: React.ReactNode;
     targetRef: React.RefObject<HTMLElement>;
     onClose: () => void;
+    style?: CSSProperties;
 }) => {
     const popupRef = useRef<HTMLDivElement>(null);
     const [popupPosition, setPopupPosition] = useState<{ top: number; left: number }>({
@@ -64,10 +66,11 @@ const Popup = ({
                 position: "absolute",
                 top: popupPosition.top,
                 left: popupPosition.left,
+                ...style,
             }}
         >
             {children}
-        </div>
+        </div >
     );
 };
 
