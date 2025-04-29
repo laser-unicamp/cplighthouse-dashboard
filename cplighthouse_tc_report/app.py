@@ -25,7 +25,7 @@ st.set_page_config(
 
 # Styling block for customizing the page header appearance
 st.markdown(
-        """
+    """
         <style>
         header[data-testid="stHeader"] {
             height: 6rem;
@@ -58,7 +58,7 @@ project_reports = report_tc_parser.parse_reports_to_dataframes_by_project()
 
 with st.container():
     selected_project = st.selectbox(
-        "Visualizando report do projeto:",
+        "Visualizing report from project:",
         options=list(project_reports.keys()),
     )
 
@@ -77,7 +77,7 @@ with st.container():
 
     with col1:
         with st.container(border=True):
-            st.title("Severidade")
+            st.title("Severity")
 
             distribution = report_analyser.get_severity_distribution()
             create_pie_chart(
@@ -88,7 +88,7 @@ with st.container():
 
     with col2:
         with st.container(border=True):
-            st.title("Dificuldade")
+            st.title("Difficulty")
             distribution = report_analyser.get_difficulty_distribution()
             create_pie_chart(
                 "difficulty",
@@ -98,7 +98,7 @@ with st.container():
 
     with col3:
         with st.container(border=True):
-            st.title("TCs por categoria")
+            st.title("TCs by category")
             distribution_grid = (
                 report_analyser.get_normalized_severity_by_category()
             )
@@ -112,51 +112,49 @@ with st.container():
 st.write("")
 st.write("")
 
-severidade_options = {
-    "Todas": None,
-    "Crítica": 4,
-    "Alta": 3,
-    "Média": 2,
-    "Baixa": 1,
+severity_options = {
+    "All": None,
+    "Critical": 4,
+    "High": 3,
+    "Medium": 2,
+    "Low": 1,
 }
 
-dificuldade_options = {
-    "Todas": None,
-    "Alta": 3,
-    "Média": 2,
-    "Baixa": 1,
+difficulty_options = {
+    "All": None,
+    "High": 3,
+    "Medium": 2,
+    "Low": 1,
 }
 
 with st.container():
     filter_inputs = st.columns([1, 1, 1, 2])
 
     with filter_inputs[0]:
-        severidade_label = st.selectbox(
-            "Severidade", options=list(severidade_options.keys())
+        severity_label = st.selectbox(
+            "Severity", options=list(severity_options.keys())
         )
-        filter_severidade = severidade_options[severidade_label]
+        filter_severity = severity_options[severity_label]
     with filter_inputs[1]:
-        dificuldade_label = st.selectbox(
-            "Dificuldade", options=list(dificuldade_options.keys())
+        difficulty_label = st.selectbox(
+            "Difficulty", options=list(difficulty_options.keys())
         )
-        filter_dificuldade = dificuldade_options[dificuldade_label]
+        filter_difficulty = difficulty_options[difficulty_label]
     with filter_inputs[2]:
-        categorias = sorted(set(report_analyser.report_df.category))
-        filter_categoria = st.selectbox("Categoria", ["Todas"] + categorias)
-        filter_categoria = (
-            None if filter_categoria == "Todas" else filter_categoria
-        )
+        categorys = sorted(set(report_analyser.report_df.category))
+        filter_category = st.selectbox("Category", ["All"] + categorys)
+        filter_category = None if filter_category == "All" else filter_category
     with filter_inputs[3]:
         search_query = st.text_input(
-            "Pesquisar",
-            placeholder="Pesquisar...",
+            "Search TC",
+            placeholder="Search TC...",
             label_visibility="hidden",
         )
 
 filters = {
-    "severity": filter_severidade,
-    "difficulty": filter_dificuldade,
-    "category": filter_categoria,
+    "severity": filter_severity,
+    "difficulty": filter_difficulty,
+    "category": filter_category,
 }
 
 

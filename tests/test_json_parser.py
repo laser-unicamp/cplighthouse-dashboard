@@ -152,7 +152,7 @@ def test_parsed_json_dataframe_should_contain_2_rows(simple_report_file):
     assert len(report_df["test.csproj"]) == 2
 
 
-def test_parsed_json_dataframe_should_have_6_columns(simple_report_file):
+def test_parsed_json_dataframe_should_have_9_columns(simple_report_file):
     # when
     report_parser = ReportJsonParser(simple_report_file)
     report_df = report_parser.parse_reports_to_dataframes_by_project()

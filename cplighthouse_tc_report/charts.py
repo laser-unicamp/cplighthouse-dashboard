@@ -4,15 +4,15 @@ import streamlit as st
 
 decoding = {
     "difficulty": {
-        3: "Alta",
-        2: "Média",
-        1: "Baixa",
+        3: "High",
+        2: "Medium",
+        1: "Low",
     },
     "severity": {
-        4: "Crítica",
-        3: "Alta",
-        2: "Média",
-        1: "Baixa",
+        4: "Critical",
+        3: "High",
+        2: "Medium",
+        1: "Low",
     },
 }
 
