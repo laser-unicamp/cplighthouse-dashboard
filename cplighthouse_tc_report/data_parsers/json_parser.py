@@ -103,7 +103,7 @@ class ReportJsonParser:
                     },
                     "requirement": challenge_info["REQ_Description"],
                     "recommendation": challenge_info[
-                        "REC_Description_Portuguese"
+                        "REC_General_English"
                     ],
                 }
             )

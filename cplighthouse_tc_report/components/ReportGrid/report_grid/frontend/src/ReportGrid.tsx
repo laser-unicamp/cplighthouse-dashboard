@@ -72,10 +72,10 @@ function ReportGrid({ args }: ComponentProps): ReactElement {
 			<table>
 				<thead>
 					<tr>
-						<th style={{ width: "9%" }}>Severidade</th>
-						<th style={{ width: "9%" }}>Dificuldade</th>
+						<th style={{ width: "9%" }}>Severity</th>
+						<th style={{ width: "9%" }}>Difficulty</th>
 						<th style={{ width: "39%" }}>Technical Challenge</th>
-						<th style={{ width: "16%" }}>Categoria</th>
+						<th style={{ width: "16%" }}>Category</th>
 						<th style={{ width: "8%" }}>Qtd</th>
 						<th style={{ width: "4%" }}></th>
 						<th style={{ width: "4%" }}></th>
@@ -115,15 +115,15 @@ function ReportGrid({ args }: ComponentProps): ReactElement {
 								expandedRows.includes(index) && (
 									<tr style={{ border: "none" }}>
 										<td className="expanded-row" colSpan={7}>
-											{tc.recommendation && (
+											{tc.requirement && (
 												<>
-													<span className="highlight-text">Requisito:</span> {tc.recommendation}
+													<span className="highlight-text">Requirement:</span> {tc.requirement}
 													<br />
 												</>
 											)}
-											{tc.requirement && (
+											{tc.recommendation && (
 												<>
-													<span className="highlight-text">Recomendação:</span> {tc.requirement}
+													<span className="highlight-text">Recommendation:</span> {tc.recommendation}
 												</>
 											)}
 										</td>

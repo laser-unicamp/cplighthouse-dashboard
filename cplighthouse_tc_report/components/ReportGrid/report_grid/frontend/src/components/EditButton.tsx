@@ -32,25 +32,25 @@ const EditButton = ({ rowIndex, rowData, onContentUpdate }: { rowIndex: number, 
             {showPopup && (
                 <Popup targetRef={buttonRef} onClose={() => setShowPopup(false)}>
                     <div className="edit-display">
-                        <p>Editar:</p>
+                        <p>Edit:</p>
                         <div>
-                            <label>Severidade</label> <select name="severity" onChange={handleChange} defaultValue={rowData.severity}>
-                                <option value={1}>Baixa</option>
-                                <option value={2}>Média</option>
-                                <option value={3}>Alta</option>
-                                <option value={4}>Crítica</option>
+                            <label>Severity</label> <select name="severity" onChange={handleChange} defaultValue={rowData.severity}>
+                                <option value={1}>Low</option>
+                                <option value={2}>Medium</option>
+                                <option value={3}>High</option>
+                                <option value={4}>Critical</option>
                             </select>
                         </div>
                         <br />
                         <div>
-                            <label>Dificuldade</label> <select name="difficulty" onChange={handleChange} defaultValue={rowData.difficulty}>
-                                <option value={1}>Baixa</option>
-                                <option value={2}>Média</option>
-                                <option value={3}>Alta</option>
+                            <label>Difficulty</label> <select name="difficulty" onChange={handleChange} defaultValue={rowData.difficulty}>
+                                <option value={1}>Low</option>
+                                <option value={2}>Medium</option>
+                                <option value={3}>High</option>
                             </select>
                         </div>
                         <br />
-                        <button onClick={handleSubmit} >Aplicar</button>
+                        <button onClick={handleSubmit} >Apply</button>
                     </div>
                 </Popup>
             )}
