@@ -1,5 +1,6 @@
 import pandas as pd
 import streamlit as st
+import sys
 from pathlib import Path
 from charts import create_pie_chart, create_distribution_bar_chart
 from data_parsers.json_parser import ReportDataFrameAnalyser, ReportJsonParser
@@ -10,6 +11,7 @@ from cplighthouse_tc_report.data_parsers.data_storage import (
     save_project_challenge_info,
 )
 
+json_path = Path(sys.argv[1])
 
 logo_path = (
     Path.cwd() / "cplighthouse_tc_report" / "data" / "images" / "logo.png"
@@ -25,7 +27,7 @@ st.set_page_config(
 
 # Styling block for customizing the page header appearance
 st.markdown(
-        """
+    """
         <style>
         header[data-testid="stHeader"] {
             height: 6rem;
@@ -52,7 +54,6 @@ st.markdown(
 
 st.logo(logo_path, size="large")
 
-json_path = Path.cwd() / "cplighthouse_tc_report" / "data" / "data.json"
 report_tc_parser = ReportJsonParser(json_path)
 project_reports = report_tc_parser.parse_reports_to_dataframes_by_project()
 
