@@ -20,13 +20,13 @@ def tests_translate_color_from_label(labels, category, expected_colors):
     assert colors == expected_colors
 
 text_labels = [
-    ([1, 2, 4], "severity", ["Baixa", "Média", "Crítica"]), 
-    ([1, 2, 5], "severity", ["Baixa", "Média", 5]),
+    ([1, 2, 4], "severity", ["Low", "Medium", "Critical"]), 
+    ([1, 2, 5], "severity", ["Low", "Medium", 5]),
     ([100], "severity", [100]), 
-    ([1, 2, 3], "difficulty", ["Baixa", "Média", "Alta"]), 
+    ([1, 2, 3], "difficulty", ["Low", "Medium", "High"]), 
     ([], "difficulty", []),  
-    ([1, 2, 4], "difficulty", ["Baixa", "Média", 4]), 
-    ([1, 2, "invalid_label"], "difficulty", ["Baixa", "Média", "invalid_label"]),  
+    ([1, 2, 4], "difficulty", ["Low", "Medium", 4]), 
+    ([1, 2, "invalid_label"], "difficulty", ["Low", "Medium", "invalid_label"]),  
 ]
 
 
