@@ -5,6 +5,9 @@ description = ""
 authors = ["Rafael Masato <r247348@dac.unicamp.br>"]
 readme = "README.md"
 
+[tool.poetry.scripts]
+cplighthouse-dashboard = "cplighthouse_tc_report.cli:app"
+
 [tool.poetry.dependencies]
 python = "^3.11"
 streamlit = "^1.41.1"
@@ -13,6 +16,7 @@ numpy = "^2.2.2"
 pandas = "^2.2.3"
 taskipy = "^1.14.1"
 streamlit-custom-component = "^0.2"
+typer = "^0.15.3"
 
 
 [tool.poetry.group.dev.dependencies]

@@ -1,4 +1,5 @@
 from pathlib import Path
+import pytest
 import json
 from cplighthouse_tc_report.data_parsers.json_parser import (
     ReportJsonParser,
