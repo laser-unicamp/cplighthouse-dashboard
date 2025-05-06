@@ -7,6 +7,15 @@ from cplighthouse_tc_report.data_parsers.data_storage import (
     SavedDataForProjectNotFound,
 )
 
+
+class InvalidReportFile(Exception):
+    pass
+
+
+class NotRecordedTC(Exception):
+    pass
+
+
 gap_analysis_path = (
     Path.cwd()
     / "cplighthouse_tc_report"
@@ -36,26 +45,29 @@ class ReportJsonParser:
             project_reports[project_name] = challenges_df
         return project_reports
 
+    def try_parse_report_or_raise_exception(self):
+        try:
+            project_reports = self.parse_reports_to_dataframes_by_project()
+            return project_reports
+        except KeyError as error:
+            raise InvalidReportFile(
+                f"The project report is missing a required field ({error}), which prevents dashboard creation."
+                "Check if the report json is valid"
+            )
+
     def fetch_value_in_dataframe(
         self, saved_data, default_data, category, default_header
     ) -> int:
         value = (
-            saved_data[category].values[0]
-            if category in saved_data
+            saved_data[category].iloc[0]
+            if not saved_data.empty and category in saved_data
             else default_data[default_header]
         )
         return int(value)
 
     def check_challenge_saved_data(
-        self, project_name: str, challenge_id: int, challenge_default_info
+        self, challenge_id: int, saved_project_data, challenge_default_info
     ):
-        try:
-            saved_project_data = load_project_challenge_info(project_name)
-        except SavedDataForProjectNotFound:
-            difficulty = int(challenge_default_info["TC_Difficulty_Level"])
-            severity = int(challenge_default_info["TC_Severity"])
-            return severity, difficulty
-
         saved_challenge_data = saved_project_data.loc[
             saved_project_data["tc_id"] == challenge_id
         ]
@@ -73,6 +85,15 @@ class ReportJsonParser:
         )
         return severity, difficulty
 
+    def recover_saved_data(self, project_name: str):
+        try:
+            saved_project_data = load_project_challenge_info(project_name)
+        except SavedDataForProjectNotFound:
+            saved_project_data = pd.DataFrame(
+                ["tc_id", "severity", "difficulty"]
+            )
+        return saved_project_data
+
     def get_report_challenges_as_dataframe(self, report, project_name):
 
         data = []
@@ -84,8 +105,8 @@ class ReportJsonParser:
             )
 
             severity, difficulty = self.check_challenge_saved_data(
-                project_name,
                 challenge["id"],
+                saved_project_data=self.recover_saved_data(project_name),
                 challenge_default_info=challenge_info,
             )
 
@@ -103,7 +124,7 @@ class ReportJsonParser:
                     },
                     "requirement": challenge_info["REQ_Description"],
                     "recommendation": challenge_info[
-                        "REC_Description_Portuguese"
+                        "REC_Description_English"
                     ],
                 }
             )

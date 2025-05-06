@@ -55,7 +55,7 @@ st.markdown(
 st.logo(logo_path, size="large")
 
 report_tc_parser = ReportJsonParser(json_path)
-project_reports = report_tc_parser.parse_reports_to_dataframes_by_project()
+project_reports = report_tc_parser.try_parse_report_or_raise_exception()
 
 with st.container():
     selected_project = st.selectbox(
