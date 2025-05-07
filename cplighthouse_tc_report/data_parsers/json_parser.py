@@ -1,12 +1,15 @@
 from pathlib import Path
+import logging
 import pandas as pd
-from cplighthouse_tc_report.data_parsers.csv_parser import CSVParser
+from cplighthouse_tc_report.data_parsers.csv_parser import CSVParser, KeyNotFound
 import json
 from cplighthouse_tc_report.data_parsers.data_storage import (
     load_project_challenge_info,
     SavedDataForProjectNotFound,
 )
 
+
+logger= logging.getLogger(__name__)
 
 class InvalidReportFile(Exception):
     pass
@@ -100,34 +103,36 @@ class ReportJsonParser:
         for challenge_entry in report["challenges"]:
             challenge = challenge_entry["challenge"]
             location = challenge_entry["location"]
-            challenge_info = self.csv_parser.fetch_row_by_key(
-                "TC_ID", challenge["id"]
-            )
-
-            severity, difficulty = self.check_challenge_saved_data(
-                challenge["id"],
-                saved_project_data=self.recover_saved_data(project_name),
-                challenge_default_info=challenge_info,
-            )
-
-            data.append(
-                {
-                    "tc_id": challenge["id"],
-                    "category": challenge["category"]["title"],
-                    "technical_challenge": challenge["title"],
-                    "difficulty": difficulty,
-                    "severity": severity,
-                    "location": {
-                        "path": location["path"],
-                        "line": location["line"],
-                        "column": location["column"],
-                    },
-                    "requirement": challenge_info["REQ_Description"],
-                    "recommendation": challenge_info[
-                        "REC_Description_English"
-                    ],
-                }
-            )
+            try:
+                challenge_info = self.csv_parser.fetch_row_by_key(
+                    "TC_ID", challenge["id"]
+                )
+                severity, difficulty = self.check_challenge_saved_data(
+                    challenge["id"],
+                    saved_project_data=self.recover_saved_data(project_name),
+                    challenge_default_info=challenge_info,
+                )
+                data.append(
+                    {
+                        "tc_id": challenge["id"],
+                        "category": challenge["category"]["title"],
+                        "technical_challenge": challenge["title"],
+                        "difficulty": difficulty,
+                        "severity": severity,
+                        "location": {
+                            "path": location["path"],
+                            "line": location["line"],
+                            "column": location["column"],
+                        },
+                        "requirement": challenge_info["REQ_Description"],
+                        "recommendation": challenge_info[
+                            "REC_Description_English"
+                        ],
+                    }
+                )
+            except KeyNotFound as exc:
+                error_message="Failed to recover data from (%s) for tc with id=%s. %s"
+                logger.error(error_message, gap_analysis_path, challenge["id"], exc)
         return pd.DataFrame(data)
 
     def group_report_dataframe_by_tc(self, report_df) -> pd.DataFrame:
