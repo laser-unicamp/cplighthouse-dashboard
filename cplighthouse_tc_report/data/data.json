@@ -136,27 +136,6 @@
                 },
                 {
                     "challenge": {
-                        "id": 85,
-                        "title": "Many cooks spoil (Developer count)",
-                        "category": {
-                            "id": 13,
-                            "title": "Development",
-                            "type": {
-                                "id": 1,
-                                "title": "Technical Challenge",
-                                "acronym": "TC"
-                            }
-                        }
-                    },
-                    "location": {
-                        "path": "simple_dotnet_folder/UnitTest1.cs",
-                        "line": 4,
-                        "column": 4
-                    },
-                    "message": ""
-                },
-                {
-                    "challenge": {
                         "id": 61,
                         "title": "Dead code",
                         "category": {
