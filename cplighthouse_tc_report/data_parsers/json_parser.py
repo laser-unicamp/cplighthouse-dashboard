@@ -103,8 +103,10 @@ class ReportJsonParser:
                     },
                     "requirement": challenge_info["REQ_Description"],
                     "recommendation": challenge_info[
-                        "REC_Description_Portuguese"
+                        "REC_General_English"
                     ],
+                    "rec_description": challenge_info["REC_Description_English"],
+                    "rec_reference": challenge_info["REC_Reference"],
                 }
             )
         return pd.DataFrame(data)
@@ -120,6 +122,8 @@ class ReportJsonParser:
                     "difficulty",
                     "requirement",
                     "recommendation",
+                    "rec_description",
+                    "rec_reference"
                 ]
             )
             .agg(

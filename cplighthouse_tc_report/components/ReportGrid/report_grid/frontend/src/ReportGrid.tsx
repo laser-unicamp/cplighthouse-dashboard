@@ -17,6 +17,7 @@ function ReportGrid({ args }: ComponentProps): ReactElement {
 
 	const [data, setData] = useState(() => structuredClone(initialData));
 	const [expandedRows, setExpandedRows] = useState<number[]>([]);
+	const [expandedRequirement, setExpandedRequirements] = useState<number[]>([])
 
 	const lastValidInitialData = useRef(structuredClone(initialData));
 
@@ -44,10 +45,21 @@ function ReportGrid({ args }: ComponentProps): ReactElement {
 		})
 	}
 
-	function toggleRow(index: number) {
-		setExpandedRows((prev) =>
+	function toggleIndex(setState: React.Dispatch<React.SetStateAction<number[]>>,
+		index: number
+	) {
+		setState((prev) =>
 			prev.includes(index) ? prev.filter((i) => i !== index) : [...prev, index]
 		);
+	}
+
+	function toggleRow(index: number) {
+		toggleIndex(setExpandedRows, index);
+		setExpandedRequirements((prev) => prev.filter((i) => i != index))
+	};
+
+	function toggleRequirement(index: number) {
+		toggleIndex(setExpandedRequirements, index);
 	};
 
 	const sortedData = data.sort((a: any, b: any) => {
@@ -72,10 +84,10 @@ function ReportGrid({ args }: ComponentProps): ReactElement {
 			<table>
 				<thead>
 					<tr>
-						<th style={{ width: "9%" }}>Severidade</th>
-						<th style={{ width: "9%" }}>Dificuldade</th>
+						<th style={{ width: "9%" }}>Severity</th>
+						<th style={{ width: "9%" }}>Difficulty</th>
 						<th style={{ width: "39%" }}>Technical Challenge</th>
-						<th style={{ width: "16%" }}>Categoria</th>
+						<th style={{ width: "16%" }}>Category</th>
 						<th style={{ width: "8%" }}>Qtd</th>
 						<th style={{ width: "4%" }}></th>
 						<th style={{ width: "4%" }}></th>
@@ -95,12 +107,7 @@ function ReportGrid({ args }: ComponentProps): ReactElement {
 								<td>
 									<ColorScheme value={tc.difficulty} type="difficulty" />
 								</td>
-								<td>
-									<div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-										{tc.technical_challenge}
-										<DescriptionDisplay description={tc.description} />
-									</div>
-								</td>
+								<td>{tc.technical_challenge}</td>
 								<td>
 									<div className="category-display">{tc.category}</div>
 								</td>
@@ -115,26 +122,59 @@ function ReportGrid({ args }: ComponentProps): ReactElement {
 								<td>
 									<EditButton rowIndex={index} rowData={tc} onContentUpdate={onUpdateRow} />
 								</td>
+
 							</tr>
 							{
 								expandedRows.includes(index) && (
 									<tr style={{ border: "none" }}>
 										<td className="expanded-row" colSpan={7}>
-											{tc.recommendation && (
+											{tc.requirement && (
 												<>
-													<span className="highlight-text">Requisito:</span> {tc.recommendation}
+													<span className="highlight-text">Requirement:</span> {tc.requirement}
 													<br />
 												</>
 											)}
-											{tc.requirement && (
+											{tc.recommendation && (
 												<>
-													<span className="highlight-text">Recomendação:</span> {tc.requirement}
+													<span className="highlight-text">Recommendation:</span> {tc.recommendation}
 												</>
 											)}
+											<br />
+
+											{(tc.rec_description || tc.rec_reference) &&
+												(
+												<div>
+												<br/>
+												For more information click on the link:
+													<span
+														onClick={() => toggleRequirement(index)}
+														style={{ color: "blue", textDecoration: "underline", cursor: "pointer" }}
+													>
+													{	
+														<a> Addressing {tc.technical_challenge}</a>
+													}
+													</span>
+												</div>)
+											}
 										</td>
 									</tr>
 								)
 							}
+							{
+								(expandedRequirement.includes(index)) && (
+									<tr style={{ border: "none" }}>
+										<td className="expanded-row" colSpan={7}>
+											<div style={{ backgroundColor: "#FEF8CA", padding: "1rem" }}>
+												<b>{tc.rec_description}</b>
+												<br />
+												{tc.rec_reference}
+											</div>
+										</td>
+									</tr>
+
+								)
+							}
+
 						</React.Fragment>)
 					}
 					)}
