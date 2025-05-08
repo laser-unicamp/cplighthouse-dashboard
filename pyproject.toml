@@ -11,20 +11,36 @@ streamlit = "^1.41.1"
 matplotlib = "^3.10.0"
 numpy = "^2.2.2"
 pandas = "^2.2.3"
-taskipy = "^1.14.1"
 streamlit-custom-component = "^0.2"
 
 
 [tool.poetry.group.dev.dependencies]
 pytest = "8.3.3"
+prospector = "^1.16.1"
+isort = "^6.0.1"
+taskipy = "^1.14.1"
+pip-audit = "^2.9.0"
+black = "^25.1.0"
+flake8 = "^7.2.0"
+jinja2 = "^3.1.6"
 
 [build-system]
 requires = ["poetry-core"]
 build-backend = "poetry.core.masonry.api"
 
+[tool.isort]
+profile = "black"
+
 [tool.black]
 line-length = 79
 
 [tool.taskipy.tasks]
+lint = {cmd = "task lint_isort && task lint_flake8 && task lint_black && task lint_prospector && task lint_pip_audit", help = "lint code"}
+lint_isort = {cmd = "echo 'Running isort' && isort --check --diff .", help = "lint isort"}
+lint_flake8 = {cmd = "echo 'Running flake8' && flake8 .", help = "lint flake8"}
+lint_black = {cmd = "echo 'Running black' && black --check --diff .", help = "lint black"}
+lint_prospector = {cmd = "echo 'Running prospector' && prospector --no-autodetect", help = "lint prospector"}
+lint_pip_audit = {cmd = "echo 'Running pip-audit' && pip-audit --desc", help = "lint pip-audit"}
+format = {cmd = "isort . && black .", help = "format code"}
 run = { cmd = "python -m streamlit run cplighthouse_tc_report/app.py", help = "run streamlit app" }
 test = { cmd = "pytest", help = "run tests" }

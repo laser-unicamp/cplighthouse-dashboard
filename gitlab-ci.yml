@@ -1,0 +1,19 @@
+image:
+  name: andreportela/python-poetry:1.6.1-py3.11-slim
+
+stages:
+  - lint
+  - test
+
+before_script:
+  - poetry install
+
+lint:
+  stage: lint
+  script: 
+    - poetry run task lint
+
+tests:
+  stage: test
+  script: 
+    - poetry run task test 
