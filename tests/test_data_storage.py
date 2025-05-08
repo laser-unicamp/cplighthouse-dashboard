@@ -1,16 +1,17 @@
+import pandas as pd
+import pytest
+
 from cplighthouse_tc_report.data_parsers.data_storage import (
     BadFormattedData,
     DuplicatedId,
     SavedDataForProjectNotFound,
     find_save_file,
-    save_project_challenge_info,
     load_project_challenge_info,
+    save_project_challenge_info,
     values_are_unique_in_column,
     values_in_column_are_integers,
     values_in_column_set_are_integers,
 )
-import pytest
-import pandas as pd
 
 
 @pytest.fixture
@@ -56,14 +57,13 @@ def save_directory(tmp_path):
     return save_dir
 
 
-    
-@pytest.fixture  
+@pytest.fixture
 def save_directory_with_a_written_file(tmp_path):
     def _save_dataframe(df: pd.DataFrame = pd.DataFrame()):
         save_dir = tmp_path / "save_directory"
         save_dir.mkdir(parents=True, exist_ok=True)
         file_path = save_dir / "test.csproj.csv"
-        df.to_csv(file_path, index=False) 
+        df.to_csv(file_path, index=False)
         return save_dir
 
     return _save_dataframe
@@ -77,14 +77,14 @@ def test_check_multiple_columns_contain_only_integers_should_return_false(
         invalid_severity_df, ["tc_id", "difficulty"]
     )
     # then
-    assert all_integer == False
+    assert not all_integer
 
 
 def test_check_integer_severity_should_return_true(simple_tc_df):
     # when
     all_integer = values_in_column_are_integers(simple_tc_df, "severity")
     # then
-    assert all_integer == True
+    assert all_integer
 
 
 def test_check_string_severity_should_return_false(invalid_severity_df):
@@ -93,7 +93,7 @@ def test_check_string_severity_should_return_false(invalid_severity_df):
         invalid_severity_df, "severity"
     )
     # then
-    assert all_integer == False
+    assert not all_integer
 
 
 def test_check_empty_difficulty_should_return_false(invalid_severity_df):
@@ -102,21 +102,21 @@ def test_check_empty_difficulty_should_return_false(invalid_severity_df):
         invalid_severity_df, "difficulty"
     )
     # then
-    assert all_integer == False
+    assert not all_integer
 
 
 def test_check_unique_tc_ids_should_return_true(simple_tc_df):
     # when
     unique = values_are_unique_in_column(simple_tc_df, "tc_id")
     # then
-    assert unique == True
+    assert unique
 
 
 def test_check_unique_tc_ids_should_return_false(duplicated_tc_df):
     # when
     unique = values_are_unique_in_column(duplicated_tc_df, "tc_id")
     # then
-    assert unique == False
+    assert not unique
 
 
 def test_save_df_with_duplicated_tc_id_should_raise_exception(
@@ -144,16 +144,15 @@ def test_save_df_with_not_integers_values_should_raise_exception(
         )
 
 
-    
 def test_find_save_file_should_return_the_correct_path(
     save_directory_with_a_written_file,
-):  
-    #given 
+):
+    # given
     save_dir = save_directory_with_a_written_file()
-    # when  
+    # when
     save_path = find_save_file(save_dir, "test.csproj")
-    # then 
-    assert save_path.exists()  
+    # then
+    assert save_path.exists()
     assert save_path == save_dir / "test.csproj.csv"
 
 
@@ -173,12 +172,14 @@ def test_load_project_challenge_info_from_empty_folder_should_raise_exception(
         # when
         load_project_challenge_info("test.csproj.csv", save_directory)
 
-def test_load_project_challenge_info_from_file_should_return_the_expected_df(save_directory_with_a_written_file, simple_tc_df):
-    # given 
+
+def test_load_project_challenge_info_from_file_should_return_the_expected_df(
+    save_directory_with_a_written_file, simple_tc_df
+):
+    # given
     save_dir = save_directory_with_a_written_file(simple_tc_df)
     expected = simple_tc_df
     # when
     loaded_df = load_project_challenge_info("test.csproj", save_dir)
     # then
     assert loaded_df.equals(expected)
-

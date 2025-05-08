@@ -1,5 +1,5 @@
-from pathlib import Path
 import csv
+from pathlib import Path
 
 
 class InvalidKey(Exception):
@@ -35,7 +35,7 @@ class CSVParser:
             raise MultipleOccurrences(
                 "A key should be associated with only one row",
             )
-        elif len(matching_rows) == 0:
+        if len(matching_rows) == 0:
             raise KeyNotFound(
                 (
                     f"There are no rows associated with the provided key "

@@ -1,10 +1,12 @@
-from pathlib import Path
-import pandas as pd
-from cplighthouse_tc_report.data_parsers.csv_parser import CSVParser
 import json
+from pathlib import Path
+
+import pandas as pd
+
+from cplighthouse_tc_report.data_parsers.csv_parser import CSVParser
 from cplighthouse_tc_report.data_parsers.data_storage import (
-    load_project_challenge_info,
     SavedDataForProjectNotFound,
+    load_project_challenge_info,
 )
 
 gap_analysis_path = (
@@ -21,7 +23,7 @@ class ReportJsonParser:
         self.csv_parser = CSVParser(gap_analysis_path)
 
     def read_json_content(self, json_path):
-        with open(json_path, "r") as file:
+        with open(json_path, "r", encoding="utf-8") as file:
             report_data = json.load(file)
         return report_data
 

@@ -1,15 +1,16 @@
+from pathlib import Path
+
 import pandas as pd
 import streamlit as st
-from pathlib import Path
-from charts import create_pie_chart, create_distribution_bar_chart
+from charts import create_distribution_bar_chart, create_pie_chart
 from data_parsers.json_parser import ReportDataFrameAnalyser, ReportJsonParser
+
 from cplighthouse_tc_report.components.ReportGrid.report_grid import (
     report_grid,
 )
 from cplighthouse_tc_report.data_parsers.data_storage import (
     save_project_challenge_info,
 )
-
 
 logo_path = (
     Path.cwd() / "cplighthouse_tc_report" / "data" / "images" / "logo.png"
@@ -25,7 +26,7 @@ st.set_page_config(
 
 # Styling block for customizing the page header appearance
 st.markdown(
-        """
+    """
         <style>
         header[data-testid="stHeader"] {
             height: 6rem;

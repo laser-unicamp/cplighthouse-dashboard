@@ -1,6 +1,7 @@
+from pathlib import Path
+
 import pandas as pd
 from pandas.api.types import is_integer_dtype
-from pathlib import Path
 
 BASE_PATH = Path.cwd() / "cplighthouse_tc_report" / "data" / "saved_data"
 
@@ -44,7 +45,7 @@ def find_save_file(save_directory: Path, project_name: str):
 def validate_data(df):
     if not values_are_unique_in_column(df, "tc_id"):
         raise DuplicatedId("Multiple lines found for the same tc_id")
-    elif not values_in_column_set_are_integers(
+    if values_in_column_set_are_integers(
         df, ["tc_id", "severity", "difficulty"]
     ):
         raise BadFormattedData(
@@ -72,8 +73,8 @@ def load_project_challenge_info(
     file_path = save_directory / f"{project_name}.csv"
     try:
         df = pd.read_csv(file_path)
-    except (FileNotFoundError, pd.errors.EmptyDataError):
+    except (FileNotFoundError, pd.errors.EmptyDataError) as exc:
         raise SavedDataForProjectNotFound(
             "No CSV data found for the project", project_name
-        )
+        ) from exc
     return df

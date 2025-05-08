@@ -42,9 +42,9 @@ def get_color_from_label(labels, category):
     return colors
 
 
-def create_pie_chart(type, df: pd.DataFrame, y, size: tuple = None):
-    translated_labels = translate_labels(df[y].index.tolist(), type)
-    color_scheme = get_color_from_label(df[y].index.tolist(), type)
+def create_pie_chart(categorcategory, df: pd.DataFrame, y, size: tuple = ()):
+    translated_labels = translate_labels(df[y].index.tolist(), categorcategory)
+    color_scheme = get_color_from_label(df[y].index.tolist(), categorcategory)
 
     ax = df.plot(
         kind="pie",
@@ -73,8 +73,8 @@ def create_pie_chart(type, df: pd.DataFrame, y, size: tuple = None):
     st.pyplot(ax)
 
 
-def create_distribution_bar_chart(df, type="severity", size: tuple = None):
-    color_scheme = get_color_from_label(df.columns.tolist(), type)
+def create_distribution_bar_chart(df, category="severity", size: tuple = None):
+    color_scheme = get_color_from_label(df.columns.tolist(), category)
 
     ax = df.plot(
         kind="barh",

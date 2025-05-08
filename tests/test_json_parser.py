@@ -1,8 +1,11 @@
-from pathlib import Path
 import json
+from pathlib import Path
+
+import pytest
+
 from cplighthouse_tc_report.data_parsers.json_parser import (
-    ReportJsonParser,
     ReportDataFrameAnalyser,
+    ReportJsonParser,
 )
 
 project_report_path = (

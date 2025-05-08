@@ -1,11 +1,12 @@
-import pytest
 from pathlib import Path
+
+import pytest
+
 from cplighthouse_tc_report.data_parsers.csv_parser import (
     CSVParser,
     KeyNotFound,
     MultipleOccurrences,
 )
-
 
 simple_csv_content = """TC_ID,TC_Title,TC_Category
 62,Assertion Roulette,testing

@@ -1,6 +1,6 @@
 import os
-import streamlit.components.v1 as components
 
+import streamlit.components.v1 as components
 
 _RELEASE = False
 
@@ -18,6 +18,10 @@ else:
 
 def report_grid(data, filters, search_query, key=None):
     component_value = _report_grid(
-        initialData=data, filters=filters, search_query=search_query, key=key, default=None
+        initialData=data,
+        filters=filters,
+        search_query=search_query,
+        key=key,
+        default=None,
     )
     return component_value
