@@ -115,12 +115,6 @@ function ReportGrid({ args }: ComponentProps): ReactElement {
 								expandedRows.includes(index) && (
 									<tr style={{ border: "none" }}>
 										<td className="expanded-row" colSpan={7}>
-											{tc.requirement && (
-												<>
-													<span className="highlight-text">Requirement:</span> {tc.requirement}
-													<br />
-												</>
-											)}
 											{tc.recommendation && (
 												<>
 													<span className="highlight-text">Recommendation:</span> {tc.recommendation}
